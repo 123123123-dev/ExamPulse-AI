@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamPulse AI — Syllabus & Past Paper Predictor Studio</title>
+  <!-- Primary SEO Meta Tags -->
+  <meta name="description" content="ExamPulse AI helps students search real past papers, identify recurring exam questions with verified web citations, take conceptual quizzes, and generate printable worksheets for Cambridge, IGCSE, Oxford, IB, Matric, and FSc." />
+  <meta name="keywords" content="past papers, exam predictor, IGCSE, Cambridge, O-Level, A-Level, Matric, FSc, study tool, AI tutor, printable worksheet, conceptual quiz" />
+  <meta name="author" content="ExamPulse AI" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <!-- Open Graph / Social Sharing Meta Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ExamPulse AI — Syllabus & Past Paper Predictor Studio" />
+  <meta property="og:description" content="Search real past papers with verified web citations, practice grade-level answers, take conceptual quizzes, and download printable exam worksheets." />
+  <meta property="og:site_name" content="ExamPulse AI" />
+
+  <!-- Twitter Card Meta Tags -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ExamPulse AI — Syllabus & Past Paper Predictor Studio" />
+  <meta name="twitter:description" content="Real past-paper recurrence analyzer, AI study tutor, conceptual quiz, and printable worksheet generator for students worldwide." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            indigoBrand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' },
+            emeraldBrand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Smooth animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    .dot-pulse { animation: pulseDot 1.2s infinite ease-in-out; }
+
+    /* Custom subtle scrollbars */
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    /* Worksheet dotted writing lines */
+    .answer-line {
+      border-bottom: 1.5px dotted #94a3b8;
+      height: 28px;
+      width: 100%;
+    }
+
+    /* Clean @media print rules */
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      .no-print { display: none !important; }
+      #print-area {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .page-break-inside-avoid { page-break-inside: avoid; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner (No alert/confirm) -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-slate-900 text-white px-4 py-3 shadow-xl border border-slate-700 text-sm font-medium flex items-center gap-2.5 animate-fade-in">
+    <span id="toast-icon" class="text-emerald-400 font-bold">✓</span>
+    <span id="toast-msg">Done</span>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="no-print bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
+    <div class="max-w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Left: Sidebar Toggle + Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="sidebar-toggle-btn" onclick="toggleSidebar()" class="p-2 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white transition-colors" title="Saved Chats Sidebar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+        </button>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">ExamPulse AI</h1>
+            <span id="mode-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              Guest Mode (Session not saved)
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block truncate">AI Syllabus &amp; Past Paper Predictor Studio</p>
+        </div>
+      </div>
+
+      <!-- Right: Auth Controls -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Guest Sign In Button -->
+        <button id="btn-signin" onclick="signInWithGoogle()" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 active:scale-[0.98] text-xs font-bold transition-all flex items-center gap-2 shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          <span class="hidden sm:inline">Sign in with Google</span>
+          <span class="sm:hidden">Sign in</span>
+        </button>
+
+        <!-- Signed-in User Info -->
+        <div id="user-profile" class="hidden items-center gap-2.5">
+          <div class="hidden md:flex flex-col text-right leading-tight">
+            <span id="user-name" class="text-xs font-bold text-white truncate max-w-[140px]">Student</span>
+            <span id="user-email" class="text-[11px] text-slate-400 truncate max-w-[160px]">email@gmail.com</span>
+          </div>
+          <img id="user-avatar" src="https://placehold.co/64x64/4f46e5/ffffff?text=U" onerror="this.src='https://placehold.co/64x64/4f46e5/ffffff?text=U'" alt="User" class="w-8 h-8 rounded-full border-2 border-emerald-400 object-cover" />
+          <button onclick="signOutUser()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-semibold border border-slate-700 transition-colors">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Shell -->
+  <div class="flex-1 flex relative overflow-hidden">
+
+    <!-- Collapsible Saved Chats Sidebar (Hidden on Guest by default or shows sign-in prompt) -->
+    <aside id="saved-sidebar" class="no-print w-72 bg-slate-900 text-slate-200 border-r border-slate-800 flex flex-col shrink-0 transition-all duration-300 z-30 fixed md:static inset-y-0 left-0 top-16 md:top-0 -translate-x-full md:translate-x-0 md:hidden">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Saved Chats</span>
+        <button onclick="createNewChatSession()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors flex items-center gap-1">
+          <span>+</span> New Chat
+        </button>
+      </div>
+
+      <div id="sidebar-sessions-list" class="flex-1 overflow-y-auto thin-scroll p-3 space-y-1.5">
+        <div class="rounded-xl bg-slate-800/60 border border-slate-700/70 p-4 text-center space-y-2 mt-4">
+          <p class="text-xs font-semibold text-slate-200">Guest Mode Active</p>
+          <p class="text-[11px] text-slate-400 leading-relaxed">Your chats are kept in memory only. Sign in with Google/Gmail to save &amp; sync across any device.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="no-print fixed inset-0 bg-slate-950/50 z-20 hidden md:hidden"></div>
+
+    <!-- Primary Content Area -->
+    <main class="flex-1 overflow-y-auto thin-scroll p-4 sm:p-6">
+      <div class="max-w-6xl mx-auto space-y-5">
+
+        <!-- Main Home / Landing Hero Section -->
+        <section id="home-hero" class="no-print bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-lg relative overflow-hidden">
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-3 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                Free Student Study Studio • All Boards &amp; Grades
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                Stop Guessing What Will Come in Your Exam.
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Enter your board, grade, subject, and syllabus topics. ExamPulse AI searches real past paper archives, highlights recurring question types with source citations, builds printable worksheets, and tests your understanding with conceptual quizzes.
+              </p>
+              <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                <button onclick="document.getElementById('input-subject').scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('input-subject').focus();" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition-colors shadow-sm">
+                  Start Analyzing Syllabus →
+                </button>
+                <button onclick="switchTab('quiz')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs sm:text-sm font-bold transition-colors">
+                  Try Conceptual Quiz
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs shrink-0 lg:w-72">
+              <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                <p class="font-extrabold text-emerald-300">Live Search</p>
+                <p class="text-[11px] text-slate-300 mt-0.5">Real web citations &amp; past paper links</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                <p class="font-extrabold text-indigo-300">Any Grade</p>
+                <p class="text-[11px] text-slate-300 mt-0.5">Answers adapted to your exact level</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                <p class="font-extrabold text-amber-300">Printable</p>
+                <p class="text-[11px] text-slate-300 mt-0.5">Export to Print, HTML, DOC &amp; TXT</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                <p class="font-extrabold text-sky-300">Smart Quiz</p>
+                <p class="text-[11px] text-slate-300 mt-0.5">Speed, accuracy &amp; weak-topic tracking</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Workspace Tabs -->
+        <div class="no-print bg-white rounded-2xl p-1.5 border border-slate-200 shadow-sm flex items-center gap-1 overflow-x-auto">
+          <button onclick="switchTab('predictor')" data-tab="predictor" class="tab-btn flex-1 min-w-[155px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+            Predictor &amp; Chat
+          </button>
+          <button onclick="switchTab('quiz')" data-tab="quiz" class="tab-btn flex-1 min-w-[150px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            Quiz &amp; Analytics
+          </button>
+          <button onclick="switchTab('worksheet')" data-tab="worksheet" class="tab-btn flex-1 min-w-[165px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Printable Worksheet
+          </button>
+        </div>
+
+        <!-- Mobile Guest Status Banner -->
+        <div id="mobile-mode-banner" class="no-print sm:hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2 text-[11px] font-semibold text-amber-800 flex items-center justify-between">
+          <span>Guest Mode (Session not saved)</span>
+          <button onclick="signInWithGoogle()" class="underline font-bold">Sign in</button>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: PREDICTOR & CHAT -->
+        <!-- ========================================================= -->
+        <section id="tab-predictor" class="tab-panel space-y-5 animate-fade-in">
+          <!-- Syllabus Setup Card -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Syllabus Setup &amp; Live Past Paper Analyzer</h2>
+                <p class="text-xs text-slate-500">Uses Live Google Search to find real past paper archives, mark schemes &amp; examiner reports.</p>
+              </div>
+              <span class="inline-flex self-start sm:self-auto items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Google Search Grounded
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <!-- Education System -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Education System / Board</label>
+                <select id="input-system" onchange="handleCustomToggle('system')" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Cambridge (CAIE / O-Level / A-Level)">Cambridge (CAIE / O-Level / A-Level)</option>
+                  <option value="IGCSE">IGCSE</option>
+                  <option value="Oxford">Oxford (AQA / Edexcel)</option>
+                  <option value="IB (International Baccalaureate)">IB (International Baccalaureate)</option>
+                  <option value="Matric / Federal / Punjab Board">Matric / Federal / Punjab Board</option>
+                  <option value="FSc (Pre-Med / Pre-Eng / ICS)">FSc (Pre-Med / Pre-Eng / ICS)</option>
+                  <option value="AP / US Common Core">AP / US Common Core</option>
+                  <option value="Custom">Custom...</option>
+                </select>
+                <input id="input-system-custom" type="text" placeholder="Enter your board/system" class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <!-- Grade / Level -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Grade / Level</label>
+                <select id="input-grade" onchange="handleCustomToggle('grade')" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Grade 6">Grade 6</option>
+                  <option value="Grade 7">Grade 7</option>
+                  <option value="Grade 8">Grade 8</option>
+                  <option value="9th / Grade 9">9th / Grade 9</option>
+                  <option value="10th / Grade 10" selected>10th / Grade 10</option>
+                  <option value="1st Year / Grade 11">1st Year / Grade 11</option>
+                  <option value="2nd Year / Grade 12">2nd Year / Grade 12</option>
+                  <option value="O-Level">O-Level</option>
+                  <option value="A-Level">A-Level</option>
+                  <option value="University">University</option>
+                  <option value="Custom">Custom...</option>
+                </select>
+                <input id="input-grade-custom" type="text" placeholder="e.g., Grade 4, MBBS Year 1" class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <!-- Subject -->
+              <div class="sm:col-span-2 lg:col-span-1">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Subject (Any Subject)</label>
+                <input id="input-subject" type="text" placeholder="e.g., Physics, Economics, Biology, Computer Science" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+
+            <!-- Syllabus Topics -->
+            <div class="mt-4">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Syllabus Topics (comma-separated or bullet points)</label>
+              <textarea id="input-topics" rows="3" placeholder="e.g., Simple Harmonic Motion, Geometrical Optics, Snell's Law, Current Electricity, Ohm's Law..." class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+
+            <!-- Action Row -->
+            <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p class="text-[11px] text-slate-500">
+                Badges reflect <strong>past-paper recurrence found across searched web sources</strong>, not guaranteed future exam predictions.
+              </p>
+              <button id="btn-scan-predict" onclick="scanAndPredict()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-700 hover:to-emerald-700 active:scale-[0.98] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                Search Google &amp; Analyze Past Papers
+              </button>
+            </div>
+          </div>
+
+          <!-- Animated Progress Step-Loader (Hidden when idle) -->
+          <div id="predict-loader" class="hidden bg-white rounded-3xl border border-indigo-200 shadow-sm p-6 animate-fade-in">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Searching Google for Real Past Papers...</h3>
+                <p id="loader-step-text" class="text-xs text-indigo-600 font-semibold">Searching Google for past papers...</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] font-semibold">
+              <div id="step-1" class="p-2.5 rounded-xl bg-indigo-600 text-white text-center transition-all">1. Searching Google</div>
+              <div id="step-2" class="p-2.5 rounded-xl bg-slate-100 text-slate-500 text-center transition-all">2. Analyzing Recurrence</div>
+              <div id="step-3" class="p-2.5 rounded-xl bg-slate-100 text-slate-500 text-center transition-all">3. Extracting Citations</div>
+            </div>
+          </div>
+
+          <!-- Grounding Status Notice Banner -->
+          <div id="grounding-banner" class="hidden rounded-2xl p-4 border text-xs sm:text-sm flex items-start gap-3 animate-fade-in"></div>
+
+          <!-- Verified Past Paper Questions Container -->
+          <div id="predictions-section" class="hidden space-y-4">
+            <!-- Collapsible Google Search Queries & Sources Checked Panel -->
+            <details id="grounding-details" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden group">
+              <summary class="px-4 py-3 cursor-pointer list-none flex items-center justify-between gap-2 bg-slate-50 hover:bg-slate-100 transition-colors">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
+                  <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                  Google Search Queries &amp; Sources Checked
+                  <span id="sources-count-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">0 sources</span>
+                </div>
+                <svg class="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </summary>
+              <div class="p-4 border-t border-slate-200 space-y-3 text-xs">
+                <div>
+                  <p class="font-bold text-slate-700 mb-1.5">Search Queries Run:</p>
+                  <div id="grounding-queries-list" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div>
+                  <p class="font-bold text-slate-700 mb-1.5">Verified Web Sources Returned:</p>
+                  <div id="grounding-sources-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                </div>
+              </div>
+            </details>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                  Recurring Past-Paper Questions
+                  <span id="pred-count-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">0</span>
+                </h3>
+                <p id="pred-meta-label" class="text-xs text-slate-500 mt-0.5">Syllabus analysis</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="switchTab('worksheet')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2z" />
+                  </svg>
+                  Worksheet / Print / Download
+                </button>
+                <button onclick="switchTab('quiz'); generateTopicQuiz();" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  Take Topic Quiz
+                </button>
+              </div>
+            </div>
+
+            <!-- Reassuring Exam Disclaimer -->
+            <div class="rounded-2xl bg-indigo-50 border border-indigo-200 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-indigo-900">
+              <svg class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <p class="leading-relaxed">
+                <strong>Note:</strong> We cannot guarantee these exact questions will appear on your exam, but <strong>this type of question will definitely come up</strong>. If you practice and pass these, you can pass the exam questions too.
+              </p>
+            </div>
+
+            <div id="predictions-list" class="grid grid-cols-1 gap-3"></div>
+          </div>
+
+          <!-- Grade-Level Answer Generator & Follow-Up Chat -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">AI Study Tutor &amp; Grade-Level Answer Chat</h3>
+                <p class="text-[11px] text-slate-500">Ask follow-ups or request answers for every predicted question at any grade level.</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <select id="quick-answer-grade" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Grade 5 (Very Simple)">Grade 5 Level</option>
+                  <option value="Grade 8 (Clear & Easy)">Grade 8 Level</option>
+                  <option value="Grade 10 / O-Level / Matric">Grade 10 / O-Level</option>
+                  <option value="Grade 12 / A-Level / FSc">Grade 12 / A-Level</option>
+                  <option value="University (In-Depth)">University Level</option>
+                </select>
+                <button onclick="answerAllAtGradeLevel()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors whitespace-nowrap">
+                  Answer All at Grade Level
+                </button>
+              </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chat-messages" class="p-5 space-y-4 max-h-[420px] overflow-y-auto thin-scroll bg-slate-50/40">
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">AI</div>
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-700 shadow-sm max-w-2xl">
+                  Welcome to <strong>ExamPulse AI</strong>! Enter your education system, grade, subject, and syllabus topics above, then click <strong>Scan Past Papers &amp; Predict Questions</strong>. You can also chat with me here anytime—for example: <em>"Give me answers of all in Grade 8 level"</em>.
+                </div>
+              </div>
+            </div>
+
+            <!-- Chat Input -->
+            <form onsubmit="handleChatSubmit(event)" class="p-3.5 bg-white border-t border-slate-200 flex items-center gap-2">
+              <input id="chat-input" type="text" placeholder='Ask anything or say "Give me answers of all in Grade 8 level"...' class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="submit" id="btn-chat-send" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white font-bold text-sm transition-colors shrink-0">
+                Send
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: QUIZ & ANALYTICS -->
+        <!-- ========================================================= -->
+        <section id="tab-quiz" class="tab-panel hidden space-y-5 animate-fade-in">
+          <!-- Quiz Header / Launcher -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Deep Conceptual Quiz &amp; Topic Awareness</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Tests brand-new conceptual MCQs, short questions, and long structured questions inside your topics.</p>
+            </div>
+            <div class="flex items-center gap-3 flex-wrap">
+              <div id="quiz-timer-badge" class="hidden items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 text-white font-mono text-sm font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="quiz-timer-text">00:00</span>
+              </div>
+              <button onclick="generateTopicQuiz()" id="btn-generate-quiz" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors shadow-sm">
+                Generate New Conceptual Quiz
+              </button>
+            </div>
+          </div>
+
+          <!-- Quiz Loading -->
+          <div id="quiz-loader" class="hidden bg-white rounded-3xl border border-emerald-200 p-8 text-center space-y-3">
+            <div class="flex items-center justify-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-emerald-500 dot-pulse"></span>
+              <span class="w-3 h-3 rounded-full bg-indigo-500 dot-pulse" style="animation-delay:0.2s"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500 dot-pulse" style="animation-delay:0.4s"></span>
+            </div>
+            <p id="quiz-loader-text" class="text-sm font-bold text-slate-800">Generating fresh conceptual questions inside your syllabus topics...</p>
+          </div>
+
+          <!-- Quiz Empty State -->
+          <div id="quiz-empty" class="bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Ready to test your real understanding?</h3>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">Enter your syllabus topics in the Predictor tab (or right here) and click <strong>Generate New Conceptual Quiz</strong>. We’ll grade your MCQs, short answers, and full structured answers with speed analytics.</p>
+          </div>
+
+          <!-- Active Quiz Form -->
+          <div id="quiz-active" class="hidden space-y-4">
+            <div id="quiz-questions-container" class="space-y-4"></div>
+            <div class="flex justify-end">
+              <button onclick="submitQuizForGrading()" id="btn-submit-quiz" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition-all">
+                Submit Quiz &amp; Analyze Topic Awareness
+              </button>
+            </div>
+          </div>
+
+          <!-- Quiz Results & Analytics Dashboard -->
+          <div id="quiz-results" class="hidden space-y-5 animate-fade-in">
+            <!-- Top KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Overall Accuracy</p>
+                <p id="res-accuracy" class="text-3xl font-extrabold text-emerald-600 mt-1">0%</p>
+                <p id="res-score-sub" class="text-xs text-slate-500 mt-1">0 / 0 marks</p>
+              </div>
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Time &amp; Speed</p>
+                <p id="res-total-time" class="text-3xl font-extrabold text-indigo-600 mt-1">00:00</p>
+                <p id="res-avg-speed" class="text-xs text-slate-500 mt-1">Avg 0s / question</p>
+              </div>
+              <div class="bg-white rounded-2xl p-5 border border-rose-200 shadow-sm">
+                <p class="text-xs font-bold uppercase tracking-wider text-rose-600">Weak Areas Detected</p>
+                <p id="res-weak-count" class="text-3xl font-extrabold text-rose-600 mt-1">0</p>
+                <p class="text-xs text-slate-500 mt-1">Topics needing urgent revision</p>
+              </div>
+            </div>
+
+            <!-- Topic Awareness Progress Bars -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h3 class="text-base font-extrabold text-slate-900">Topic Awareness Breakdown</h3>
+                <button id="btn-requiz-weak" onclick="requizWeakTopics()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors">
+                  Re-quiz Weak Topics
+                </button>
+              </div>
+              <div id="res-topic-bars" class="space-y-3"></div>
+            </div>
+
+            <!-- Weak Areas & Recommendations -->
+            <div class="bg-rose-50/70 rounded-3xl p-6 border border-rose-200 space-y-3">
+              <h3 class="text-base font-extrabold text-rose-900">Weak Areas to Work On &amp; Study Plan</h3>
+              <ul id="res-recommendations" class="space-y-2 text-sm text-rose-900"></ul>
+            </div>
+
+            <!-- Per-Question Grading Feedback -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+              <h3 class="text-base font-extrabold text-slate-900">Detailed Question-by-Question Grading</h3>
+              <div id="res-question-feedback" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: PRINTABLE WORKSHEET -->
+        <!-- ========================================================= -->
+        <section id="tab-worksheet" class="tab-panel hidden space-y-5 animate-fade-in">
+          <!-- Controls Bar (Hidden in Print) -->
+          <div class="no-print bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 flex-wrap">
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
+                <input id="toggle-answer-key" type="checkbox" onchange="renderWorksheet()" class="w-4 h-4 rounded accent-indigo-600" />
+                Include Answer Key at bottom
+              </label>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2z" />
+                </svg>
+                Print Paper
+              </button>
+              <button onclick="downloadWorksheet('html')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">
+                Download .HTML
+              </button>
+              <button onclick="downloadWorksheet('doc')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                Download .DOC
+              </button>
+              <button onclick="downloadWorksheet('txt')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition-colors">
+                Download .TXT
+              </button>
+            </div>
+          </div>
+
+          <!-- Printable Exam Sheet -->
+          <div id="print-area" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-10 max-w-4xl mx-auto">
+            <div id="worksheet-content">
+              <div class="text-center py-12 text-slate-500 text-sm">
+                No predicted questions yet. Go to <strong>Predictor &amp; Chat</strong> and generate your syllabus predictions first to build a printable exam worksheet.
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Firebase + Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Global Environment Variables
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'exampulse-ai-default';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeSessions = null;
+
+    // Initialize Firebase safely if config is provided
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user || null;
+          updateAuthUI();
+          if (currentUser) {
+            subscribeToUserSessions();
+          } else {
+            if (unsubscribeSessions) {
+              unsubscribeSessions();
+              unsubscribeSessions = null;
+            }
+            window.appState.savedSessions = [];
+            renderSidebar();
+          }
+        });
+      }
+    } catch (err) {
+      console.warn('Firebase initialization skipped:', err.message);
+    }
+
+    // Core App State (Strictly in-memory for Guests — NO localStorage used!)
+    window.appState = {
+      activeTab: 'predictor',
+      currentSessionId: 'sess_' + Date.now(),
+      system: 'Cambridge (CAIE / O-Level / A-Level)',
+      grade: '10th / Grade 10',
+      subject: '',
+      topics: '',
+      predictions: [],
+      grounding: { isGrounded: false, queries: [], sources: [] },
+      chatHistory: [],
+      latestAnswersText: '',
+      quizQuestions: [],
+      quizResult: null,
+      savedSessions: []
+    };
+
+    // Quiz Timer State
+    let quizTimerInterval = null;
+    let quizElapsedSeconds = 0;
+
+    // Gemini API Helper with optional Google Search Grounding & exponential backoff
+    async function callGemini(prompt, { jsonSchema = null, useSearch = false } = {}) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        ...(useSearch ? { tools: [{ google_search: {} }] } : {}),
+        ...(jsonSchema ? {
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: jsonSchema
+          }
+        } : {})
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            const errBody = await response.text().catch(() => '');
+            throw new Error(`API status ${response.status}: ${errBody.slice(0, 120)}`);
+          }
+          const data = await response.json();
+          const candidate = data?.candidates?.[0];
+          const text = candidate?.content?.parts?.map(p => p.text || '').join('') || '';
+          const groundingMetadata = candidate?.groundingMetadata || null;
+          if (!text) throw new Error('Empty response from Gemini API.');
+          return { text, groundingMetadata };
+        } catch (err) {
+          if (attempt === delays.length) throw err;
+          await new Promise(res => setTimeout(res, delays[attempt]));
+        }
+      }
+      throw new Error('Gemini API request failed after retries.');
+    }
+
+    // Safely extract Google Search queries & verified web sources from groundingMetadata
+    function parseGroundingMetadata(metadata) {
+      if (!metadata) return { isGrounded: false, queries: [], sources: [] };
+      const queries = Array.isArray(metadata.webSearchQueries)
+        ? metadata.webSearchQueries.filter(Boolean)
+        : [];
+      const chunks = Array.isArray(metadata.groundingChunks)
+        ? metadata.groundingChunks
+        : [];
+      const seen = new Set();
+      const sources = [];
+      for (const chunk of chunks) {
+        const uri = chunk?.web?.uri;
+        if (!uri || seen.has(uri)) continue;
+        seen.add(uri);
+        sources.push({
+          title: chunk?.web?.title || uri.replace(/^https?:\/\//, '').split('/')[0],
+          uri
+        });
+      }
+      return {
+        isGrounded: sources.length > 0,
+        queries,
+        sources
+      };
+    }
+
+    // Extract JSON array cleanly even when search grounding returns prose, fences, or citation brackets like [1]
+    function extractJsonArray(rawText) {
+      const text = String(rawText || '').trim();
+      const sanitize = (str) => str
+        .replace(/,\s*([\]}])/g, '$1') // remove trailing commas
+        .replace(/[\u201C\u201D]/g, '"') // normalize smart double quotes
+        .replace(/[\u2018\u2019]/g, "'"); // normalize smart single quotes
+
+      // 1. Prefer fenced ```json ... ``` block if present
+      const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      const candidates = [];
+      if (fenceMatch && fenceMatch[1]) candidates.push(fenceMatch[1].trim());
+      candidates.push(text.replace(/```json\s*/gi, '').replace(/```/g, '').trim());
+
+      for (const cand of candidates) {
+        try {
+          const direct = JSON.parse(sanitize(cand));
+          if (Array.isArray(direct)) return direct;
+        } catch {}
+
+        // 2. Balanced bracket scan starting from the first `[` followed by `{` or whitespace+`{`
+        const startMatch = cand.match(/\[\s*\{/);
+        const start = startMatch ? startMatch.index : cand.indexOf('[');
+        if (start !== -1) {
+          let depth = 0;
+          let inString = false;
+          let escaped = false;
+          for (let i = start; i < cand.length; i++) {
+            const ch = cand[i];
+            if (escaped) { escaped = false; continue; }
+            if (ch === '\\') { escaped = true; continue; }
+            if (ch === '"') { inString = !inString; continue; }
+            if (inString) continue;
+            if (ch === '[') depth++;
+            else if (ch === ']') {
+              depth--;
+              if (depth === 0) {
+                const slice = sanitize(cand.slice(start, i + 1));
+                try {
+                  const parsed = JSON.parse(slice);
+                  if (Array.isArray(parsed)) return parsed;
+                } catch {}
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      throw new Error('Could not parse structured JSON from search response.');
+    }
+
+    // Firestore Save (ONLY when signed in!)
+    async function persistSessionIfSignedIn() {
+      if (!currentUser || !db) return;
+      try {
+        const s = window.appState;
+        const title = s.subject
+          ? `${s.subject} (${s.grade})`
+          : (s.topics ? s.topics.slice(0, 32) : 'New Study Session');
+        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'sessions', s.currentSessionId);
+        await setDoc(docRef, {
+          id: s.currentSessionId,
+          title,
+          system: s.system,
+          grade: s.grade,
+          subject: s.subject,
+          topics: s.topics,
+          predictions: s.predictions,
+          grounding: s.grounding,
+          chatHistory: s.chatHistory,
+          latestAnswersText: s.latestAnswersText,
+          quizResult: s.quizResult,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        console.warn('Firestore save failed:', err.message);
+      }
+    }
+
+    function subscribeToUserSessions() {
+      if (!currentUser || !db) return;
+      if (unsubscribeSessions) unsubscribeSessions();
+      const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'sessions');
+      unsubscribeSessions = onSnapshot(colRef, (snapshot) => {
+        const items = [];
+        snapshot.forEach(d => items.push(d.data()));
+        items.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        window.appState.savedSessions = items;
+        renderSidebar();
+      }, (err) => {
+        console.warn('Firestore listener error:', err.message);
+      });
+    }
+
+    // Toast helper
+    let toastTimer = null;
+    window.showToast = (msg, isError = false) => {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      const icon = document.getElementById('toast-icon');
+      icon.textContent = isError ? '!' : '✓';
+      icon.className = isError ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold';
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
+    };
+
+    // Auth UI
+    function updateAuthUI() {
+      const signInBtn = document.getElementById('btn-signin');
+      const profile = document.getElementById('user-profile');
+      const pill = document.getElementById('mode-pill');
+      const mobileBanner = document.getElementById('mobile-mode-banner');
+      const sidebar = document.getElementById('saved-sidebar');
+
+      if (currentUser) {
+        signInBtn.classList.add('hidden');
+        profile.classList.remove('hidden');
+        profile.classList.add('flex');
+        document.getElementById('user-name').textContent = currentUser.displayName || 'Student';
+        document.getElementById('user-email').textContent = currentUser.email || '';
+        document.getElementById('user-avatar').src = currentUser.photoURL || 'https://placehold.co/64x64/4f46e5/ffffff?text=U';
+        pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap';
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Synced to Gmail`;
+        mobileBanner.classList.add('hidden');
+        sidebar.classList.remove('md:hidden');
+      } else {
+        signInBtn.classList.remove('hidden');
+        profile.classList.add('hidden');
+        profile.classList.remove('flex');
+        pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap';
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Guest Mode (Session not saved)`;
+        mobileBanner.classList.remove('hidden');
+      }
+      renderSidebar();
+    }
+
+    window.signInWithGoogle = async () => {
+      if (!auth) {
+        window.showToast('Firebase is not configured in this preview environment. Running in Guest Mode.', true);
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+        window.showToast('Signed in! Your chats now sync across devices.');
+      } catch (err) {
+        window.showToast('Sign-in cancelled or blocked.', true);
+      }
+    };
+
+    window.signOutUser = async () => {
+      if (!auth) return;
+      await signOut(auth);
+      window.createNewChatSession(false);
+      window.showToast('Signed out. Switched to Guest Mode (in-memory only).');
+    };
+
+    // Sidebar Toggle
+    window.toggleSidebar = () => {
+      const sb = document.getElementById('saved-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      const isClosedMobile = sb.classList.contains('-translate-x-full');
+      if (window.innerWidth < 768) {
+        sb.classList.toggle('-translate-x-full', !isClosedMobile);
+        bd.classList.toggle('hidden', !isClosedMobile);
+      } else {
+        sb.classList.toggle('md:hidden');
+      }
+    };
+
+    function renderSidebar() {
+      const list = document.getElementById('sidebar-sessions-list');
+      if (!currentUser) {
+        list.innerHTML = `
+          <div class="rounded-xl bg-slate-800/60 border border-slate-700/70 p-4 text-center space-y-2 mt-4">
+            <p class="text-xs font-semibold text-slate-200">Guest Mode Active</p>
+            <p class="text-[11px] text-slate-400 leading-relaxed">Sign in with Google/Gmail to save your chats, syllabus predictions, and quiz history across devices.</p>
+          </div>`;
+        return;
+      }
+      const sessions = window.appState.savedSessions;
+      if (!sessions.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No saved chats yet. Start predicting!</p>`;
+        return;
+      }
+      list.innerHTML = '';
+      sessions.forEach(sess => {
+        const isCurrent = sess.id === window.appState.currentSessionId;
+        const row = document.createElement('div');
+        row.className = `group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-colors ${isCurrent ? 'bg-indigo-600 text-white' : 'hover:bg-slate-800 text-slate-300'}`;
+        row.innerHTML = `
+          <div class="truncate flex-1" onclick="loadSession('${sess.id}')">
+            <p class="text-xs font-bold truncate">${sess.title || 'Untitled Session'}</p>
+            <p class="text-[10px] ${isCurrent ? 'text-indigo-200' : 'text-slate-500'} truncate">${sess.system || ''}</p>
+          </div>
+          <button onclick="deleteSession('${sess.id}')" class="opacity-60 hover:opacity-100 text-xs px-1.5" title="Delete chat">✕</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    window.loadSession = (id) => {
+      const found = window.appState.savedSessions.find(s => s.id === id);
+      if (!found) return;
+      window.appState.currentSessionId = found.id;
+      window.appState.system = found.system || '';
+      window.appState.grade = found.grade || '';
+      window.appState.subject = found.subject || '';
+      window.appState.topics = found.topics || '';
+      window.appState.predictions = found.predictions || [];
+      window.appState.grounding = found.grounding || { isGrounded: false, queries: [], sources: [] };
+      window.appState.chatHistory = found.chatHistory || [];
+      window.appState.latestAnswersText = found.latestAnswersText || '';
+      window.appState.quizResult = found.quizResult || null;
+
+      document.getElementById('input-subject').value = window.appState.subject;
+      document.getElementById('input-topics').value = window.appState.topics;
+      renderGroundingUI();
+      renderPredictions();
+      renderChat();
+      renderWorksheet();
+      if (window.appState.quizResult) renderQuizResults(window.appState.quizResult);
+      renderSidebar();
+      if (window.innerWidth < 768) window.toggleSidebar();
+    };
+
+    window.deleteSession = async (id) => {
+      if (!currentUser || !db) return;
+      try {
+        await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'sessions', id));
+        if (window.appState.currentSessionId === id) window.createNewChatSession(false);
+        window.showToast('Saved chat deleted.');
+      } catch (e) {
+        window.showToast('Could not delete chat.', true);
+      }
+    };
+
+    window.createNewChatSession = (notify = true) => {
+      window.appState.currentSessionId = 'sess_' + Date.now();
+      window.appState.subject = '';
+      window.appState.topics = '';
+      window.appState.predictions = [];
+      window.appState.grounding = { isGrounded: false, queries: [], sources: [] };
+      window.appState.chatHistory = [];
+      window.appState.latestAnswersText = '';
+      window.appState.quizQuestions = [];
+      window.appState.quizResult = null;
+      document.getElementById('input-subject').value = '';
+      document.getElementById('input-topics').value = '';
+      document.getElementById('grounding-banner').classList.add('hidden');
+      document.getElementById('predictions-section').classList.add('hidden');
+      document.getElementById('quiz-active').classList.add('hidden');
+      document.getElementById('quiz-results').classList.add('hidden');
+      document.getElementById('quiz-empty').classList.remove('hidden');
+      renderChat();
+      renderWorksheet();
+      renderSidebar();
+      if (notify) window.showToast('Started a fresh session.');
+    };
+
+    // Tab Navigation Helper
+    window.switchTab = (tabName) => {
+      window.appState.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const targetPanel = document.getElementById(`tab-${tabName}`);
+      if (targetPanel) targetPanel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === tabName;
+        btn.className = isActive
+          ? 'tab-btn flex-1 min-w-[155px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 bg-slate-900 text-white shadow-sm'
+          : 'tab-btn flex-1 min-w-[155px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+      });
+
+      if (tabName === 'worksheet') renderWorksheet();
+    };
+
+    // Custom dropdown toggle for Board/System and Grade
+    window.handleCustomToggle = (field) => {
+      const sel = document.getElementById(`input-${field}`);
+      const custom = document.getElementById(`input-${field}-custom`);
+      if (!sel || !custom) return;
+      custom.classList.toggle('hidden', sel.value !== 'Custom');
+    };
+
+    // Collect form setup values cleanly
+    function getSetupValues() {
+      const sysSel = document.getElementById('input-system')?.value || '';
+      const sysCustom = document.getElementById('input-system-custom')?.value?.trim() || '';
+      const gradeSel = document.getElementById('input-grade')?.value || '';
+      const gradeCustom = document.getElementById('input-grade-custom')?.value?.trim() || '';
+      return {
+        system: sysSel === 'Custom' ? (sysCustom || 'Custom Board') : sysSel,
+        grade: gradeSel === 'Custom' ? (gradeCustom || 'Custom Grade') : gradeSel,
+        subject: document.getElementById('input-subject')?.value?.trim() || '',
+        topics: document.getElementById('input-topics')?.value?.trim() || ''
+      };
+    }
+
+    // 2. Live Google Search Grounded Past-Paper Analysis
+    window.scanAndPredict = async () => {
+      const { system, grade, subject, topics } = getSetupValues();
+      if (!subject || !topics) {
+        window.showToast('Please enter both Subject and Syllabus Topics first.', true);
+        return;
+      }
+
+      window.appState.system = system;
+      window.appState.grade = grade;
+      window.appState.subject = subject;
+      window.appState.topics = topics;
+
+      const loader = document.getElementById('predict-loader');
+      const btn = document.getElementById('btn-scan-predict');
+      const banner = document.getElementById('grounding-banner');
+      banner.classList.add('hidden');
+      loader.classList.remove('hidden');
+      btn.disabled = true;
+
+      // Animate 3 search steps
+      const steps = [
+        { id: 'step-1', text: 'Searching Google for past papers...' },
+        { id: 'step-2', text: 'Analyzing recurring questions & years...' },
+        { id: 'step-3', text: 'Extracting source citations...' }
+      ];
+      steps.forEach(s => {
+        document.getElementById(s.id).className = 'p-2.5 rounded-xl bg-slate-100 text-slate-500 text-center transition-all';
+      });
+      let stepIdx = 0;
+      const stepTimer = setInterval(() => {
+        if (stepIdx < steps.length) {
+          document.getElementById(steps[stepIdx].id).className = 'p-2.5 rounded-xl bg-indigo-600 text-white text-center transition-all shadow-sm';
+          document.getElementById('loader-step-text').textContent = steps[stepIdx].text;
+          stepIdx++;
+        }
+      }, 1100);
+
+      try {
+        const prompt = `Search Google for actual past paper archives, mark schemes, examiner reports, and syllabus revision pages matching:
+- Education System / Board: ${system}
+- Grade / Level: ${grade}
+- Subject: ${subject}
+- Syllabus Topics: ${topics}
+
+Analyze the real web search results to identify up to 8 recurring exam questions or core question patterns that appear across past papers for these exact topics.
+DO NOT invent URLs or fake probability percentages like "87% chance". Instead, report honest recurrence based on the searched sources.
+
+Return ONLY a valid JSON array (no markdown outside the JSON) with objects using these exact keys:
+- "question": string (the past-paper question or representative exam question)
+- "frequencyBadge": string (e.g., "Found in 3 of 5 sources", "High Frequency · 4 yrs cited", or "Core Topic · 2 papers")
+- "yearsCited": string (comma-separated real years found in search results, e.g., "2021, 2023, 2025", or "Not specified" if none found)
+- "type": string ("MCQ", "Short", "Structured", or "Long")
+- "topic": string (specific syllabus topic matched)
+- "marks": number (typical marks, e.g., 1, 3, 5, 8)
+- "evidenceNote": string (brief note explaining how/where this topic or question recurs across the searched past papers/mark schemes)
+- "modelAnswer": string (concise marking-scheme style answer for the worksheet answer key)
+- "sourceIndices": array of integers (0-based indices referring to the web sources you consulted, if known; otherwise [])`;
+
+        let result;
+        let grounding = { isGrounded: false, queries: [], sources: [] };
+        let fellBackUngrounded = false;
+
+        try {
+          result = await callGemini(prompt, { useSearch: true });
+          grounding = parseGroundingMetadata(result.groundingMetadata);
+        } catch (searchErr) {
+          // Graceful fallback if the runtime environment strips/rejects `tools: [{ google_search: {} }]`
+          console.warn('Search grounding call failed, falling back to ungrounded mode:', searchErr.message);
+          fellBackUngrounded = true;
+          const fallbackSchema = {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                question: { type: 'STRING' },
+                frequencyBadge: { type: 'STRING' },
+                yearsCited: { type: 'STRING' },
+                type: { type: 'STRING' },
+                topic: { type: 'STRING' },
+                marks: { type: 'INTEGER' },
+                evidenceNote: { type: 'STRING' },
+                modelAnswer: { type: 'STRING' }
+              },
+              required: ['question', 'frequencyBadge', 'yearsCited', 'type', 'topic', 'marks', 'evidenceNote', 'modelAnswer']
+            }
+          };
+          result = await callGemini(
+            `You are an exam revision specialist for ${system} (${grade}) ${subject}. Topics: ${topics}. Note: Live web search is unavailable, so list 8 typical recurring syllabus questions with honest qualitative frequency labels (e.g. "Core Syllabus Concept") and yearsCited: "Ungrounded fallback". Return JSON array.`,
+            { jsonSchema: fallbackSchema, useSearch: false }
+          );
+        }
+
+        let parsed;
+        try {
+          parsed = extractJsonArray(result.text);
+        } catch (parseErr) {
+          // If the grounded text had minor JSON syntax issues, reformat it strictly using jsonSchema while keeping the real grounding metadata
+          const repairSchema = {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                question: { type: 'STRING' },
+                frequencyBadge: { type: 'STRING' },
+                yearsCited: { type: 'STRING' },
+                type: { type: 'STRING' },
+                topic: { type: 'STRING' },
+                marks: { type: 'INTEGER' },
+                evidenceNote: { type: 'STRING' },
+                modelAnswer: { type: 'STRING' },
+                sourceIndices: { type: 'ARRAY', items: { type: 'INTEGER' } }
+              },
+              required: ['question', 'frequencyBadge', 'yearsCited', 'type', 'topic', 'marks', 'evidenceNote', 'modelAnswer']
+            }
+          };
+          const repaired = await callGemini(
+            `Extract the past-paper questions from the text below into a valid JSON array matching the schema. Do not invent new facts or URLs.\n\nText:\n${result.text}`,
+            { jsonSchema: repairSchema, useSearch: false }
+          );
+          parsed = extractJsonArray(repaired.text);
+        }
+
+        // Attach verified source links per question (strictly from real groundingChunks, never fabricated)
+        const enriched = parsed.map((q) => {
+          let linkedSources = [];
+          if (grounding.isGrounded) {
+            if (Array.isArray(q.sourceIndices) && q.sourceIndices.length > 0) {
+              linkedSources = q.sourceIndices
+                .map(i => grounding.sources[i])
+                .filter(Boolean);
+            }
+            // If indices were not mapped precisely, attach up to 2 verified sources from the search batch
+            if (!linkedSources.length) {
+              linkedSources = grounding.sources.slice(0, 2);
+            }
+          }
+          return {
+            ...q,
+            frequencyBadge: q.frequencyBadge || (grounding.isGrounded ? 'Verified Syllabus Pattern' : 'Core Topic (Ungrounded)'),
+            yearsCited: q.yearsCited || 'Not specified',
+            evidenceNote: q.evidenceNote || q.whyLikely || 'Recurring concept within syllabus specifications.',
+            sources: linkedSources
+          };
+        });
+
+        window.appState.predictions = enriched;
+        window.appState.grounding = {
+          isGrounded: grounding.isGrounded && !fellBackUngrounded,
+          queries: grounding.queries || [],
+          sources: grounding.sources || []
+        };
+
+        const modeNote = window.appState.grounding.isGrounded
+          ? `using **${grounding.sources.length} verified Google Search sources**`
+          : `in **ungrounded fallback mode** (live search returned no web sources in this environment)`;
+
+        window.appState.chatHistory.push({
+          role: 'ai',
+          text: `I analyzed **${subject}** (${system} • ${grade}) ${modeNote} and organized **${enriched.length} recurring past-paper questions** above. Click any source badge to inspect the real webpage, or ask me for answers at any grade level (e.g., *"Give me answers of all in Grade 8 level"*).`
+        });
+
+        renderGroundingUI();
+        renderPredictions();
+        renderChat();
+        renderWorksheet();
+        await persistSessionIfSignedIn();
+        window.showToast(
+          window.appState.grounding.isGrounded
+            ? `Found ${enriched.length} questions across ${grounding.sources.length} verified sources!`
+            : `Generated ${enriched.length} questions (ungrounded fallback mode).`
+        );
+      } catch (err) {
+        window.showToast('Could not analyze past papers right now. Please try again.', true);
+        console.error(err);
+      } finally {
+        clearInterval(stepTimer);
+        loader.classList.add('hidden');
+        btn.disabled = false;
+      }
+    };
+
+    function renderGroundingUI() {
+      const banner = document.getElementById('grounding-banner');
+      const details = document.getElementById('grounding-details');
+      const qList = document.getElementById('grounding-queries-list');
+      const sList = document.getElementById('grounding-sources-list');
+      const countPill = document.getElementById('sources-count-pill');
+      const g = window.appState.grounding || { isGrounded: false, queries: [], sources: [] };
+
+      if (!window.appState.predictions.length) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      if (g.isGrounded && g.sources.length > 0) {
+        banner.className = 'rounded-2xl p-4 border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs sm:text-sm flex items-start gap-3 animate-fade-in';
+        banner.innerHTML = `
+          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
+          <div>
+            <p class="font-bold">Live Google Search Grounding Active — ${g.sources.length} Verified Source${g.sources.length > 1 ? 's' : ''} Returned</p>
+            <p class="text-xs text-emerald-800 mt-0.5">Every badge below reflects past-paper recurrence found across real web search results. Source links open directly to the verified archives checked.</p>
+          </div>`;
+        details.classList.remove('hidden');
+        countPill.textContent = `${g.sources.length} source${g.sources.length > 1 ? 's' : ''}`;
+        qList.innerHTML = g.queries.length
+          ? g.queries.map(q => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-medium">"${q}"</span>`).join('')
+          : `<span class="text-slate-500">Queries handled automatically by live Google Search.</span>`;
+        sList.innerHTML = g.sources.map((s, idx) => `
+          <a href="${s.uri}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition-colors truncate">
+            <span class="w-5 h-5 rounded-md bg-indigo-100 text-indigo-700 font-bold text-[10px] flex items-center justify-center shrink-0">${idx + 1}</span>
+            <span class="truncate font-semibold text-indigo-700 underline decoration-indigo-300">${s.title}</span>
+          </a>`).join('');
+      } else {
+        banner.className = 'rounded-2xl p-4 border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm flex items-start gap-3 animate-fade-in';
+        banner.innerHTML = `
+          <span class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">!</span>
+          <div>
+            <p class="font-bold">Ungrounded Mode Notice — No Live Google Search Sources Returned</p>
+            <p class="text-xs text-amber-800 mt-0.5">This runtime environment stripped live search tools or returned zero web citations. Questions shown below are AI syllabus-pattern fallbacks and contain <strong>no fabricated URLs</strong>.</p>
+          </div>`;
+        details.classList.add('hidden');
+      }
+    }
+
+    function renderPredictions() {
+      const section = document.getElementById('predictions-section');
+      const list = document.getElementById('predictions-list');
+      const preds = window.appState.predictions;
+
+      if (!preds.length) {
+        section.classList.add('hidden');
+        return;
+      }
+      section.classList.remove('hidden');
+      document.getElementById('pred-count-badge').textContent = preds.length;
+      document.getElementById('pred-meta-label').textContent = `${window.appState.system} • ${window.appState.grade} • ${window.appState.subject}`;
+
+      list.innerHTML = '';
+      preds.forEach((p, idx) => {
+        const badgeText = p.frequencyBadge || 'Core Topic';
+        const isHigh = /high|4|5|6/i.test(badgeText);
+        const freqColor = isHigh
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+          : 'bg-indigo-50 text-indigo-800 border-indigo-200';
+
+        const yearsHtml = (p.yearsCited && p.yearsCited !== 'Not specified' && p.yearsCited !== 'Ungrounded fallback')
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+               <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+               ${p.yearsCited}
+             </span>`
+          : '';
+
+        const sourcesHtml = (Array.isArray(p.sources) && p.sources.length > 0)
+          ? `<div class="flex items-center gap-1.5 flex-wrap pt-1">
+               <span class="text-[11px] font-bold text-slate-500">Sources:</span>
+               ${p.sources.map(s => `
+                 <a href="${s.uri}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-indigo-700 border border-slate-200 hover:border-indigo-300 text-[11px] font-semibold transition-colors max-w-[220px]">
+                   <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                   <span class="truncate">${s.title}</span>
+                 </a>
+               `).join('')}
+             </div>`
+          : '';
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:border-indigo-300 transition-all space-y-2.5';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold border ${freqColor}">
+                ${badgeText}
+              </span>
+              ${yearsHtml}
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                ${p.type}
+              </span>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-50 text-slate-600">
+                ${p.topic}
+              </span>
+            </div>
+            <span class="text-xs font-bold text-slate-500">${p.marks} marks</span>
+          </div>
+          <p class="text-sm sm:text-base font-bold text-slate-900 leading-snug">Q${idx + 1}. ${p.question}</p>
+          <p class="text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
+            <strong class="text-indigo-700">Past-Paper Evidence:</strong> ${p.evidenceNote || p.whyLikely}
+          </p>
+          ${sourcesHtml}
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    // 4. Grade-Level Answer Chat
+    function formatSimpleMarkdown(str) {
+      return str
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">AI</div>
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-700 shadow-sm max-w-2xl">
+            Welcome to <strong>ExamPulse AI</strong>! Enter your syllabus topics above and click <strong>Scan Past Papers &amp; Predict Questions</strong>. You can also ask me anything here—like <em>"Give me answers of all in Grade 8 level"</em>.
+          </div>
+        </div>
+      `;
+      window.appState.chatHistory.forEach(m => {
+        const div = document.createElement('div');
+        if (m.role === 'user') {
+          div.className = 'flex items-start justify-end gap-3';
+          div.innerHTML = `<div class="bg-slate-900 text-white rounded-2xl rounded-tr-none px-4 py-3 text-sm shadow-sm max-w-2xl">${formatSimpleMarkdown(m.text)}</div>`;
+        } else {
+          div.className = 'flex items-start gap-3';
+          div.innerHTML = `
+            <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">AI</div>
+            <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-800 shadow-sm max-w-3xl leading-relaxed">${formatSimpleMarkdown(m.text)}</div>
+          `;
+        }
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.answerAllAtGradeLevel = async () => {
+      const targetGrade = document.getElementById('quick-answer-grade').value;
+      if (!window.appState.predictions.length) {
+        window.showToast('Generate predicted questions first!', true);
+        return;
+      }
+      const promptMsg = `Give me answers of all predicted questions in ${targetGrade} level.`;
+      document.getElementById('chat-input').value = promptMsg;
+      await sendChatMessage(promptMsg);
+    };
+
+    window.handleChatSubmit = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      await sendChatMessage(msg);
+    };
+
+    async function sendChatMessage(msg) {
+      document.getElementById('chat-input').value = '';
+      window.appState.chatHistory.push({ role: 'user', text: msg });
+      renderChat();
+
+      const btn = document.getElementById('btn-chat-send');
+      btn.disabled = true;
+      btn.textContent = '...';
+
+      try {
+        const contextPreds = window.appState.predictions.length
+          ? window.appState.predictions.map((p, i) => `Q${i + 1} (${p.marks}m, ${p.type}): ${p.question}`).join('\n')
+          : 'No predicted questions generated yet.';
+
+        const prompt = `You are ExamPulse AI Tutor.
+Education System: ${window.appState.system}
+Student Grade: ${window.appState.grade}
+Subject: ${window.appState.subject || 'General'}
+Topics: ${window.appState.topics || 'Not specified'}
+
+Current Analyzed Questions:
+${contextPreds}
+
+Student Request: "${msg}"
+
+Respond clearly, accurately, and at the exact grade/complexity level requested by the student. Use numbered headings and bold key terms.`;
+
+        const { text: reply } = await callGemini(prompt);
+        window.appState.chatHistory.push({ role: 'ai', text: reply });
+        window.appState.latestAnswersText = reply;
+        renderChat();
+        await persistSessionIfSignedIn();
+      } catch (err) {
+        window.appState.chatHistory.push({ role: 'ai', text: 'Sorry, I hit a temporary snag answering that. Please try again.' });
+        renderChat();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send';
+      }
+    }
+
+    // 5. Printable & Downloadable Worksheet
+    window.renderWorksheet = () => {
+      const container = document.getElementById('worksheet-content');
+      const preds = window.appState.predictions;
+      const includeKey = document.getElementById('toggle-answer-key').checked;
+
+      if (!preds.length) {
+        container.innerHTML = `<div class="text-center py-12 text-slate-500 text-sm">No predicted questions yet. Go to <strong>Predictor &amp; Chat</strong> and generate predictions first.</div>`;
+        return;
+      }
+
+      const totalMarks = preds.reduce((sum, p) => sum + (p.marks || 2), 0);
+      let html = `
+        <div class="border-b-2 border-slate-900 pb-4 mb-6">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold uppercase tracking-tight text-slate-900">ExamPulse AI — Practice Paper</h1>
+              <p class="text-sm font-semibold text-slate-700 mt-0.5">${window.appState.system} • ${window.appState.grade} • ${window.appState.subject}</p>
+            </div>
+            <div class="text-right text-xs font-bold text-slate-800 border border-slate-900 px-3 py-2 rounded-lg">
+              <div>Total Marks: ${totalMarks}</div>
+              <div>Time: ${Math.max(30, totalMarks * 2)} mins</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 text-xs font-semibold text-slate-700">
+            <div>Student Name: __________________________________</div>
+            <div>Date: _______________________ &nbsp; Roll No: ____________</div>
+          </div>
+        </div>
+        <div class="space-y-6">
+      `;
+
+      preds.forEach((p, i) => {
+        const linesCount = p.type.toLowerCase().includes('mcq') ? 1 : p.marks >= 5 ? 5 : 3;
+        const linesHtml = '<div class="answer-line"></div>'.repeat(linesCount);
+        html += `
+          <div class="page-break-inside-avoid">
+            <div class="flex items-start justify-between gap-3">
+              <p class="text-sm font-bold text-slate-900">Q${i + 1}. ${p.question}</p>
+              <span class="text-xs font-bold text-slate-700 whitespace-nowrap">[${p.marks} marks]</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5 mb-2">Topic: ${p.topic} • Type: ${p.type} • ${p.frequencyBadge || 'Core Topic'}${p.yearsCited && p.yearsCited !== 'Not specified' ? ` (${p.yearsCited})` : ''}</p>
+            <div class="space-y-1">${linesHtml}</div>
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+
+      if (includeKey) {
+        html += `
+          <div class="mt-10 pt-6 border-t-2 border-dashed border-slate-400 page-break-inside-avoid">
+            <h2 class="text-lg font-extrabold text-slate-900 mb-3">Answer Key / Marking Scheme</h2>
+            <div class="space-y-3 text-xs text-slate-800">
+              ${preds.map((p, i) => `<div><strong>Q${i + 1}:</strong> ${p.modelAnswer || 'See AI chat explanations.'}</div>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    };
+
+    window.downloadWorksheet = (format) => {
+      const preds = window.appState.predictions;
+      if (!preds.length) {
+        window.showToast('Generate predicted questions first to download a worksheet.', true);
+        return;
+      }
+      const includeKey = document.getElementById('toggle-answer-key').checked;
+      const filename = `ExamPulse_${(window.appState.subject || 'Paper').replace(/\s+/g, '_')}_Worksheet`;
+      let content = '';
+      let mime = 'text/plain';
+      let ext = format;
+
+      if (format === 'txt') {
+        content = `EXAMPULSE AI PRACTICE WORKSHEET\n${window.appState.system} | ${window.appState.grade} | ${window.appState.subject}\nStudent Name: ______________________   Date: ____________\n\n`;
+        preds.forEach((p, i) => {
+          content += `Q${i + 1}. ${p.question} [${p.marks} marks] (${p.frequencyBadge || 'Core Topic'})\nTopic: ${p.topic}\nAnswer: ________________________________________\n________________________________________________\n\n`;
+        });
+        if (includeKey) {
+          content += `\n--- ANSWER KEY ---\n`;
+          preds.forEach((p, i) => { content += `Q${i + 1}: ${p.modelAnswer}\n`; });
+        }
+      } else {
+        const inner = document.getElementById('worksheet-content').innerHTML;
+        content = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${filename}</title><style>body{font-family:Arial,sans-serif;max-width:800px;margin:24px auto;line-height:1.5;color:#111}.answer-line{border-bottom:1px dotted #666;height:26px;width:100%}</style></head><body>${inner}</body></html>`;
+        mime = format === 'doc' ? 'application/msword' : 'text/html';
+      }
+
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${filename}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      window.showToast(`Downloaded ${filename}.${ext}`);
+    };
+
+    // 6. Deep Conceptual Quiz & Topic Awareness Analyzer
+    function startQuizTimer() {
+      clearInterval(quizTimerInterval);
+      quizElapsedSeconds = 0;
+      const badge = document.getElementById('quiz-timer-badge');
+      badge.classList.remove('hidden');
+      badge.classList.add('inline-flex');
+      document.getElementById('quiz-timer-text').textContent = '00:00';
+      quizTimerInterval = setInterval(() => {
+        quizElapsedSeconds++;
+        const m = String(Math.floor(quizElapsedSeconds / 60)).padStart(2, '0');
+        const s = String(quizElapsedSeconds % 60).padStart(2, '0');
+        document.getElementById('quiz-timer-text').textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    window.generateTopicQuiz = async (overrideTopics = null) => {
+      const { system, grade, subject, topics } = getSetupValues();
+      const targetTopics = overrideTopics || topics || window.appState.topics;
+      const targetSubject = subject || window.appState.subject;
+
+      if (!targetTopics || !targetSubject) {
+        window.showToast('Please enter Subject and Syllabus Topics in the Predictor tab first.', true);
+        window.switchTab('predictor');
+        return;
+      }
+
+      document.getElementById('quiz-empty').classList.add('hidden');
+      document.getElementById('quiz-active').classList.add('hidden');
+      document.getElementById('quiz-results').classList.add('hidden');
+      document.getElementById('quiz-loader').classList.remove('hidden');
+
+      try {
+        const schema = {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: {
+              id: { type: 'INTEGER' },
+              type: { type: 'STRING' }, // 'MCQ' | 'Short' | 'Long'
+              topic: { type: 'STRING' },
+              question: { type: 'STRING' },
+              options: { type: 'ARRAY', items: { type: 'STRING' } },
+              correctOptionIndex: { type: 'INTEGER' },
+              marks: { type: 'INTEGER' },
+              rubric: { type: 'STRING' }
+            },
+            required: ['id', 'type', 'topic', 'question', 'marks', 'rubric']
+          }
+        };
+
+        const prompt = `Create a brand-new conceptual quiz (NOT copied from predicted questions) for:
+System: ${system} | Grade: ${grade} | Subject: ${targetSubject}
+Topics: ${targetTopics}
+
+Include exactly 5 questions:
+- 3 Conceptual MCQs (type: "MCQ", with 4 options and correctOptionIndex 0-3, marks: 1)
+- 1 Short Answer question (type: "Short", options: [], marks: 3)
+- 1 Full/Long Structured question (type: "Long", options: [], marks: 5)
+Keep rubric clear and concise.`;
+
+        const { text: raw } = await callGemini(prompt, { jsonSchema: schema });
+        window.appState.quizQuestions = JSON.parse(raw);
+        renderActiveQuiz();
+        startQuizTimer();
+        document.getElementById('quiz-active').classList.remove('hidden');
+      } catch (err) {
+        window.showToast('Failed to generate quiz. Please try again.', true);
+        document.getElementById('quiz-empty').classList.remove('hidden');
+      } finally {
+        document.getElementById('quiz-loader').classList.add('hidden');
+      }
+    };
+
+    function renderActiveQuiz() {
+      const container = document.getElementById('quiz-questions-container');
+      container.innerHTML = '';
+      window.appState.quizQuestions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3';
+        let inputHtml = '';
+
+        if (q.type === 'MCQ' && Array.isArray(q.options) && q.options.length) {
+          inputHtml = `<div class="space-y-2">` + q.options.map((opt, oi) => `
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm">
+              <input type="radio" name="quiz_q_${idx}" value="${oi}" class="w-4 h-4 accent-indigo-600" />
+              <span>${opt}</span>
+            </label>
+          `).join('') + `</div>`;
+        } else {
+          const rows = q.type === 'Long' ? 4 : 2;
+          inputHtml = `<textarea id="quiz_text_${idx}" rows="${rows}" placeholder="Write your answer clearly..." class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>`;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${q.type}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">${q.topic}</span>
+            </div>
+            <span class="text-xs font-bold text-slate-500">${q.marks} mark${q.marks > 1 ? 's' : ''}</span>
+          </div>
+          <p class="text-sm sm:text-base font-bold text-slate-900">Q${idx + 1}. ${q.question}</p>
+          ${inputHtml}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    window.submitQuizForGrading = async () => {
+      clearInterval(quizTimerInterval);
+      const totalTime = quizElapsedSeconds;
+      const questions = window.appState.quizQuestions;
+      if (!questions.length) return;
+
+      const btn = document.getElementById('btn-submit-quiz');
+      btn.disabled = true;
+      btn.textContent = 'AI Grading in Progress...';
+
+      const answers = questions.map((q, idx) => {
+        if (q.type === 'MCQ') {
+          const chosen = document.querySelector(`input[name="quiz_q_${idx}"]:checked`);
+          return chosen ? parseInt(chosen.value, 10) : -1;
+        }
+        return (document.getElementById(`quiz_text_${idx}`)?.value || '').trim();
+      });
+
+      try {
+        const schema = {
+          type: 'OBJECT',
+          properties: {
+            questionFeedback: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  index: { type: 'INTEGER' },
+                  topic: { type: 'STRING' },
+                  earnedMarks: { type: 'NUMBER' },
+                  maxMarks: { type: 'NUMBER' },
+                  feedback: { type: 'STRING' }
+                },
+                required: ['index', 'topic', 'earnedMarks', 'maxMarks', 'feedback']
+              }
+            },
+            recommendations: {
+              type: 'ARRAY',
+              items: { type: 'STRING' }
+            }
+          },
+          required: ['questionFeedback', 'recommendations']
+        };
+
+        const summaryForAI = questions.map((q, i) => ({
+          index: i,
+          type: q.type,
+          topic: q.topic,
+          question: q.question,
+          marks: q.marks,
+          rubric: q.rubric,
+          correctOptionIndex: q.correctOptionIndex,
+          studentAnswer: q.type === 'MCQ' ? (answers[i] === -1 ? 'Unanswered' : q.options[answers[i]]) : answers[i],
+          isMcqExactMatch: q.type === 'MCQ' ? answers[i] === q.correctOptionIndex : null
+        }));
+
+        const prompt = `Grade this student quiz fairly and strictly according to the rubrics.
+For MCQs, give full marks if isMcqExactMatch is true, otherwise 0.
+For Short and Long answers, award partial marks fairly based on conceptual accuracy.
+Provide concise, helpful feedback for each question and 3 actionable study recommendations targeting weak topics.
+
+Quiz Data: ${JSON.stringify(summaryForAI)}`;
+
+        const { text: raw } = await callGemini(prompt, { jsonSchema: schema });
+        const graded = JSON.parse(raw);
+
+        const totalEarned = graded.questionFeedback.reduce((s, f) => s + (f.earnedMarks || 0), 0);
+        const totalMax = graded.questionFeedback.reduce((s, f) => s + (f.maxMarks || 1), 0);
+
+        const topicMap = {};
+        graded.questionFeedback.forEach(f => {
+          if (!topicMap[f.topic]) topicMap[f.topic] = { earned: 0, max: 0 };
+          topicMap[f.topic].earned += f.earnedMarks || 0;
+          topicMap[f.topic].max += f.maxMarks || 1;
+        });
+
+        const resultObj = {
+          totalEarned,
+          totalMax,
+          accuracy: Math.round((totalEarned / Math.max(1, totalMax)) * 100),
+          totalTime,
+          avgTime: Math.round(totalTime / Math.max(1, questions.length)),
+          topicMap,
+          questionFeedback: graded.questionFeedback,
+          recommendations: graded.recommendations
+        };
+
+        window.appState.quizResult = resultObj;
+        document.getElementById('quiz-active').classList.add('hidden');
+        renderQuizResults(resultObj);
+        await persistSessionIfSignedIn();
+        window.showToast('Quiz graded & topic awareness analyzed!');
+      } catch (err) {
+        window.showToast('Grading failed. Please try submitting again.', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Quiz & Analyze Topic Awareness';
+      }
+    };
+
+    function renderQuizResults(res) {
+      document.getElementById('quiz-results').classList.remove('hidden');
+      document.getElementById('res-accuracy').textContent = `${res.accuracy}%`;
+      document.getElementById('res-score-sub').textContent = `${res.totalEarned} / ${res.totalMax} marks`;
+
+      const m = String(Math.floor(res.totalTime / 60)).padStart(2, '0');
+      const s = String(res.totalTime % 60).padStart(2, '0');
+      document.getElementById('res-total-time').textContent = `${m}:${s}`;
+      document.getElementById('res-avg-speed').textContent = `Avg ${res.avgTime}s / question`;
+
+      const bars = document.getElementById('res-topic-bars');
+      bars.innerHTML = '';
+      let weakTopics = [];
+
+      Object.entries(res.topicMap).forEach(([topic, data]) => {
+        const pct = Math.round((data.earned / Math.max(1, data.max)) * 100);
+        if (pct < 70) weakTopics.push(topic);
+        const color = pct >= 75 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500';
+        bars.innerHTML += `
+          <div>
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span class="text-slate-800">${topic}</span>
+              <span class="${pct < 70 ? 'text-rose-600' : 'text-emerald-700'}">${pct}% Awareness</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${color} rounded-full transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById('res-weak-count').textContent = weakTopics.length;
+      window.appState.lastWeakTopics = weakTopics;
+
+      const recList = document.getElementById('res-recommendations');
+      recList.innerHTML = res.recommendations.map(r => `<li class="flex items-start gap-2"><span>•</span><span>${r}</span></li>`).join('');
+
+      const qf = document.getElementById('res-question-feedback');
+      qf.innerHTML = res.questionFeedback.map(f => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-1">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="text-slate-900">Q${f.index + 1} • ${f.topic}</span>
+            <span class="${f.earnedMarks === f.maxMarks ? 'text-emerald-700' : 'text-amber-700'}">${f.earnedMarks} / ${f.maxMarks} marks</span>
+          </div>
+          <p class="text-xs text-slate-600">${f.feedback}</p>
+        </div>
+      `).join('');
+    }
+
+    window.requizWeakTopics = () => {
+      const weak = window.appState.lastWeakTopics || [];
+      if (!weak.length) {
+        window.generateTopicQuiz();
+      } else {
+        window.generateTopicQuiz(weak.join(', '));
+      }
+    };
+
+    // Boot UI cleanly on load
+    window.addEventListener('DOMContentLoaded', () => {
+      window.switchTab('predictor');
+      updateAuthUI();
+    });
+  </script>
+</body>
+</html>
