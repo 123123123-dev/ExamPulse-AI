@@ -770,7 +770,7 @@
       const delays = [1000, 2000];
       for (let attempt = 0; attempt <= delays.length; attempt++) {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 15000);
+        const timeoutId = setTimeout(() => controller.abort(), 45000);
         try {
           const response = await fetch(apiUrl, {
             method: 'POST',
@@ -794,7 +794,7 @@
         } catch (err) {
           clearTimeout(timeoutId);
           if (err.name === 'AbortError') {
-            throw new Error('Request timed out after 15 seconds. Please try again.');
+            throw new Error('Request timed out after 45 seconds. Please try again.');
           }
           if (err.noRetry || attempt === delays.length) throw err;
           await new Promise(res => setTimeout(res, delays[attempt]));
