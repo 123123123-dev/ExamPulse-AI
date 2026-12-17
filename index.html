@@ -11,44 +11,29 @@
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0f172a" />
 
-  <!-- Open Graph / Social Sharing Meta Tags -->
-  <meta property="og:type" content="website" />
+  <!-- Open Graph / Social Meta Tags -->
   <meta property="og:title" content="ExamPulse AI — Syllabus & Past Paper Predictor Studio" />
-  <meta property="og:description" content="Search real past papers with verified web citations, practice grade-level answers, take conceptual quizzes, and download printable exam worksheets." />
-  <meta property="og:site_name" content="ExamPulse AI" />
+  <meta property="og:description" content="Search real past papers, identify recurring exam questions with verified citations, take conceptual quizzes, and print worksheets." />
+  <meta property="og:type" content="website" />
 
   <!-- Twitter Card Meta Tags -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ExamPulse AI — Syllabus & Past Paper Predictor Studio" />
-  <meta name="twitter:description" content="Real past-paper recurrence analyzer, AI study tutor, conceptual quiz, and printable worksheet generator for students worldwide." />
+  <meta name="twitter:description" content="Search real past papers, analyze recurring questions, and generate printable worksheets." />
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter Font -->
+  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            indigoBrand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' },
-            emeraldBrand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' }
-          }
-        }
-      }
-    };
-  </script>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
     body {
       font-family: 'Inter', system-ui, sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
-      -webkit-tap-highlight-color: transparent;
     }
 
     /* Smooth animations */
@@ -670,21 +655,10 @@
     let quizTimerInterval = null;
     let quizElapsedSeconds = 0;
 
-    // Gemini API Helper with optional Google Search Grounding & exponential backoff
+    // Gemini API Helper routing safely through your Vercel serverless proxy (/api/gemini)
     async function callGemini(prompt, { jsonSchema = null, useSearch = false } = {}) {
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      const payload = {
-        contents: [{ parts: [{ text: prompt }] }],
-        ...(useSearch ? { tools: [{ google_search: {} }] } : {}),
-        ...(jsonSchema ? {
-          generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema: jsonSchema
-          }
-        } : {})
-      };
+      const apiUrl = '/api/gemini';
+      const payload = { prompt, jsonSchema, useSearch };
 
       const delays = [1000, 2000, 4000];
       for (let attempt = 0; attempt <= delays.length; attempt++) {
@@ -702,14 +676,14 @@
           const candidate = data?.candidates?.[0];
           const text = candidate?.content?.parts?.map(p => p.text || '').join('') || '';
           const groundingMetadata = candidate?.groundingMetadata || null;
-          if (!text) throw new Error('Empty response from Gemini API.');
+          if (!text) throw new Error('Empty response from AI API.');
           return { text, groundingMetadata };
         } catch (err) {
           if (attempt === delays.length) throw err;
           await new Promise(res => setTimeout(res, delays[attempt]));
         }
       }
-      throw new Error('Gemini API request failed after retries.');
+      throw new Error('AI API request failed after retries.');
     }
 
     // Safely extract Google Search queries & verified web sources from groundingMetadata
