@@ -1062,7 +1062,13 @@
         }
         window.closeAuthModal();
       } catch (err) {
-        setAuthError(err.message || 'Authentication failed.');
+        if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+          setAuthError('Email or password is incorrect, or account does not exist yet. Click "Create Account" below to sign up first.');
+        } else if (err.code === 'auth/email-already-in-use') {
+          setAuthError('This email already has an account. Click "Sign In" below instead.');
+        } else {
+          setAuthError(err.message || 'Authentication failed.');
+        }
       } finally {
         btn.disabled = false;
       }
@@ -1445,7 +1451,14 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with objects using
             : `Generated ${enriched.length} questions (ungrounded fallback mode).`
         );
       } catch (err) {
-        window.showToast('Could not analyze past papers right now. Please try again.', true);
+        const msg = err?.message || 'Unknown error.';
+        window.showToast(`Error: ${msg}`, true);
+        const banner = document.getElementById('grounding-banner');
+        if (banner) {
+          banner.classList.remove('hidden');
+          banner.className = 'rounded-2xl p-4 border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm flex items-start gap-3 animate-fade-in';
+          banner.innerHTML = `<span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">!</span><div><p class="font-bold">Past Paper Analysis Failed</p><p class="text-xs text-rose-800 mt-0.5 font-mono break-all">${msg}</p></div>`;
+        }
         console.error(err);
       } finally {
         clearInterval(stepTimer);
