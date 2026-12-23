@@ -35,6 +35,7 @@ export default async function handler(req, res) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), useSearch ? 22000 : 25000);
     let response;
+    let data;
     try {
       response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
@@ -45,11 +46,36 @@ export default async function handler(req, res) {
           signal: controller.signal
         }
       );
+      data = await response.json();
+
+      // Free-tier fallback: if Google Search grounding hits a 429 quota limit, retry without google_search
+      if (response.status === 429 && useSearch) {
+        const fallbackPayload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          ...(jsonSchema
+            ? {
+                generationConfig: {
+                  responseMimeType: 'application/json',
+                  responseSchema: jsonSchema
+                }
+              }
+            : {})
+        };
+        response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(fallbackPayload),
+            signal: controller.signal
+          }
+        );
+        data = await response.json();
+      }
     } finally {
       clearTimeout(timeoutId);
     }
 
-    const data = await response.json();
     if (!response.ok) {
       return res.status(response.status).json({ error: data?.error?.message || 'Upstream AI API error.' });
     }
