@@ -1300,13 +1300,9 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
 - "modelAnswer": string (concise marking-scheme style answer for the worksheet answer key)
 - "sourceIndices": array of integers (0-based indices referring to the web sources you consulted, if known; otherwise [])`;
 
-        // Strict Google Search grounding only — no ungrounded fallback
+        // Use Google Search grounding when available; fall back cleanly on free tier when quota is 0
         const result = await callGemini(prompt, { useSearch: true });
         const grounding = parseGroundingMetadata(result.groundingMetadata);
-
-        if (!grounding.isGrounded || !grounding.sources.length) {
-          throw new Error('No live Google Search past-paper sources were returned. Please try again with more specific syllabus topics.');
-        }
 
         let parsed;
         try {
@@ -1346,7 +1342,7 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
               .map(i => grounding.sources[i])
               .filter(Boolean);
           }
-          if (!linkedSources.length) {
+          if (!linkedSources.length && grounding.sources.length > 0) {
             linkedSources = grounding.sources.slice(0, 2);
           }
           return {
@@ -1360,14 +1356,16 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
 
         window.appState.predictions = enriched;
         window.appState.grounding = {
-          isGrounded: true,
+          isGrounded: grounding.isGrounded,
           queries: grounding.queries || [],
           sources: grounding.sources || []
         };
 
         window.appState.chatHistory.push({
           role: 'ai',
-          text: `I analyzed **${subject}** (${system} • ${grade}) using **${grounding.sources.length} verified Google Search sources** and organized **${enriched.length} recurring past-paper questions** above. Click any source badge to inspect the real webpage, or ask me for answers at any grade level (e.g., *"Give me answers of all in Grade 8 level"*).`
+          text: grounding.isGrounded
+            ? `I analyzed **${subject}** (${system} • ${grade}) using **${grounding.sources.length} verified Google Search sources** and organized **${enriched.length} recurring past-paper questions** above. Click any source badge to inspect the real webpage, or ask me for answers at any grade level.`
+            : `I analyzed **${subject}** (${system} • ${grade}) and organized **${enriched.length} syllabus-aligned exam questions** above using free-tier AI mode (live Google Search grounding hit a quota limit). Ask me for answers at any grade level!`
         });
 
         renderGroundingUI();
@@ -1375,7 +1373,11 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
         renderChat();
         renderWorksheet();
         await persistSessionIfSignedIn();
-        window.showToast(`Found ${enriched.length} verified past-paper questions across ${grounding.sources.length} sources!`);
+        window.showToast(
+          grounding.isGrounded
+            ? `Found ${enriched.length} verified past-paper questions across ${grounding.sources.length} sources!`
+            : `Generated ${enriched.length} syllabus-aligned past-paper questions!`
+        );
       } catch (err) {
         const msg = err?.message || 'Unknown error.';
         const isPreviewError = msg.includes('deployed Vercel site');
