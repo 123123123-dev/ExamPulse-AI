@@ -33,23 +33,11 @@ export default async function handler(req, res) {
     };
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), useSearch ? 22000 : 25000);
-    let response;
-    let data;
-    try {
-      response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-          signal: controller.signal
+      // Free-tier fallback: if Google Search grounding hits a 429 quota limit or 503 overload, retry
+      if ((response.status === 429 || response.status === 503) && useSearch) {
+        if (response.status === 503) {
+          await new Promise((resolve) => setTimeout(resolve, 1200));
         }
-      );
-      data = await response.json();
-
-      // Free-tier fallback: if Google Search grounding hits a 429 quota limit, retry without google_search
-      if (response.status === 429 && useSearch) {
         const fallbackPayload = {
           contents: [{ parts: [{ text: prompt }] }],
           ...(jsonSchema
@@ -67,6 +55,18 @@ export default async function handler(req, res) {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(fallbackPayload),
+            signal: controller.signal
+          }
+        );
+        data = await response.json();
+      } else if (response.status === 503) {
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
             signal: controller.signal
           }
         );
