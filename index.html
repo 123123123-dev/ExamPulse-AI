@@ -20,7 +20,7 @@
   <!-- Favicon for Browser & Google Search -->
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
-
+  <link rel="manifest" href="manifest.json" />
   <!-- Twitter Card Meta Tags -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ExamPulse AI — Syllabus & Past Paper Predictor Studio" />
@@ -112,6 +112,12 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button id="btn-install-app" onclick="installApp()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 active:scale-[0.98] text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4" />
+          </svg>
+          <span>Install</span>
+        </button>
         <button id="btn-signin" onclick="openAuthModal()" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 active:scale-[0.98] text-xs font-bold transition-all flex items-center gap-2 shadow-sm">
           <svg class="w-4 h-4" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -1629,6 +1635,36 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
       window.switchTab('predictor');
       updateAuthUI();
     });
+
+    // --- PWA Install App Logic ---
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const installBtn = document.getElementById('btn-install-app');
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const installBtn = document.getElementById('btn-install-app');
+      if (installBtn) installBtn.classList.add('hidden');
+      window.showToast('ExamPulse AI installed to your device!');
+    });
+
+    window.installApp = async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (outcome === 'accepted') {
+          window.showToast('Installing ExamPulse AI to your home screen...');
+        }
+      } else {
+        window.showToast('To install: open your browser menu and tap "Add to Home Screen" or "Install App".');
+      }
+    };
   </script>
 </body>
 </html>
