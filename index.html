@@ -1637,6 +1637,12 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
     });
 
     // --- PWA Install App Logic ---
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('/sw.js').catch((err) => {
+        console.warn('Service worker registration skipped:', err.message);
+      });
+    }
+
     let deferredInstallPrompt = null;
 
     window.addEventListener('beforeinstallprompt', (e) => {
