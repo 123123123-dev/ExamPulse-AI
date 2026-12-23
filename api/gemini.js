@@ -19,6 +19,8 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Request body must include a valid "prompt" string.' });
     }
 
+    const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
+
     const payload = {
       contents: [{ parts: [{ text: prompt }] }],
       ...(useSearch ? { tools: [{ google_search: {} }] } : {}),
@@ -33,7 +35,21 @@ export default async function handler(req, res) {
     };
 
     const controller = new AbortController();
-      // Free-tier fallback: if Google Search grounding hits a 429 quota limit or 503 overload, retry
+    const timeoutId = setTimeout(() => controller.abort(), 25000);
+
+    let response;
+    let data;
+
+    try {
+      response = await fetch(baseUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      data = await response.json();
+
+      // Automatic free-tier fallback: if Google Search grounding hits a 429 quota limit or 503 overload, retry without search
       if ((response.status === 429 || response.status === 503) && useSearch) {
         if (response.status === 503) {
           await new Promise((resolve) => setTimeout(resolve, 1200));
@@ -49,27 +65,22 @@ export default async function handler(req, res) {
               }
             : {})
         };
-        response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(fallbackPayload),
-            signal: controller.signal
-          }
-        );
+        response = await fetch(baseUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(fallbackPayload),
+          signal: controller.signal
+        });
         data = await response.json();
       } else if (response.status === 503) {
+        // Automatic single retry on temporary server overload
         await new Promise((resolve) => setTimeout(resolve, 1200));
-        response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-            signal: controller.signal
-          }
-        );
+        response = await fetch(baseUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
         data = await response.json();
       }
     } finally {
@@ -77,11 +88,16 @@ export default async function handler(req, res) {
     }
 
     if (!response.ok) {
-      return res.status(response.status).json({ error: data?.error?.message || 'Upstream AI API error.' });
+      return res.status(response.status).json({
+        error: data?.error?.message || 'Upstream AI service is temporarily busy. Please try again.'
+      });
     }
 
     return res.status(200).json(data);
   } catch (err) {
+    if (err.name === 'AbortError') {
+      return res.status(504).json({ error: 'The request took too long. Please try again.' });
+    }
     return res.status(500).json({ error: err.message || 'Internal server error.' });
   }
 }
