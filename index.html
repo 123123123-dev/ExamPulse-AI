@@ -791,8 +791,13 @@
         pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Cloud Synced`;
         sidebar.classList.remove('md:hidden');
         if (restoreCard && restoreInput) {
-          restoreInput.value = getPersonalRestoreUrl(currentUser.uid);
+          const restoreUrl = getPersonalRestoreUrl(currentUser.uid);
+          restoreInput.value = restoreUrl;
           restoreCard.classList.remove('hidden');
+          // Update the browser's top address bar URL to the user's personal restore link
+          try {
+            window.history.replaceState({}, '', restoreUrl);
+          } catch (_) {}
         }
       } else {
         signInBtn.classList.remove('hidden');
@@ -801,6 +806,12 @@
         pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap';
         pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Guest Mode (Session not saved)`;
         if (restoreCard) restoreCard.classList.add('hidden');
+        // Clear ?restore= from the top address bar when signed out (unless viewing a restored link)
+        if (!restoreUidFromUrl) {
+          try {
+            window.history.replaceState({}, '', window.location.origin + window.location.pathname);
+          } catch (_) {}
+        }
       }
       renderSidebar();
     }
