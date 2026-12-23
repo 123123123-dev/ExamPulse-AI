@@ -154,6 +154,16 @@
         </button>
       </div>
 
+      <!-- Personal Restore URL Card (Shown when signed in) -->
+      <div id="restore-link-card" class="hidden mx-3 mt-3 p-3 rounded-xl bg-indigo-950/80 border border-indigo-500/40 space-y-2">
+        <p class="text-[11px] font-bold text-indigo-200">Your Personal Restore Link</p>
+        <p class="text-[10px] text-slate-400 leading-snug">Save this link to open your account &amp; saved chats instantly on any new tab or device:</p>
+        <div class="flex items-center gap-1.5">
+          <input id="restore-link-input" type="text" readonly class="flex-1 min-w-0 rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-[10px] text-emerald-300 font-mono focus:outline-none" />
+          <button onclick="copyRestoreLink()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-extrabold shrink-0 transition-colors">Copy</button>
+        </div>
+      </div>
+
       <div id="sidebar-sessions-list" class="flex-1 overflow-y-auto thin-scroll p-3 space-y-1.5">
         <div class="rounded-xl bg-slate-800/60 border border-slate-700/70 p-4 text-center space-y-2 mt-4">
           <p class="text-xs font-semibold text-slate-200">Guest Mode Active</p>
@@ -581,7 +591,9 @@
       RecaptchaVerifier,
       signInWithPhoneNumber,
       signOut,
-      onAuthStateChanged
+      onAuthStateChanged,
+      setPersistence,
+      browserSessionPersistence
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -590,9 +602,11 @@
     let auth = null;
     let currentUser = null;
     let unsubscribeSessions = null;
+    const urlParams = new URLSearchParams(window.location.search);
+    const restoreUidFromUrl = urlParams.get('restore') || null;
 
     const defaultFirebaseConfig = {
-      apiKey: "AIzaSyA28vYFsdz1MNfNm9T4Sqt7TUgxxwBKZI0",
+      apiKey: "",
       authDomain: "exam-plus-ai.firebaseapp.com",
       projectId: "exam-plus-ai",
       storageBucket: "exam-plus-ai.firebasestorage.app",
@@ -612,17 +626,30 @@
         db = getFirestore(app);
         auth = getAuth(app);
 
+        // Reset app state on every new tab/device unless opened via a custom ?restore= link
+        setPersistence(auth, browserSessionPersistence).catch((err) => {
+          console.warn('Session persistence setup skipped:', err.message);
+        });
+
+        // If opened via a personal restore URL, immediately load that account's saved chats
+        if (restoreUidFromUrl) {
+          subscribeToRestoredSessions(restoreUidFromUrl);
+          window.showToast('Account restored from your personal link!');
+        }
+
         onAuthStateChanged(auth, (user) => {
           currentUser = user || null;
           updateAuthUI();
           if (currentUser) {
             subscribeToUserSessions();
           } else {
-            if (unsubscribeSessions) {
-              unsubscribeSessions();
-              unsubscribeSessions = null;
+            if (!restoreUidFromUrl) {
+              if (unsubscribeSessions) {
+                unsubscribeSessions();
+                unsubscribeSessions = null;
+              }
+              window.appState.savedSessions = [];
             }
-            window.appState.savedSessions = [];
             renderSidebar();
           }
         });
@@ -701,6 +728,35 @@
       });
     }
 
+    function subscribeToRestoredSessions(uid) {
+      if (!uid || !db) return;
+      if (unsubscribeSessions) unsubscribeSessions();
+      const colRef = collection(db, 'artifacts', appId, 'users', uid, 'sessions');
+      unsubscribeSessions = onSnapshot(colRef, (snapshot) => {
+        const items = [];
+        snapshot.forEach(d => items.push(d.data()));
+        items.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        window.appState.savedSessions = items;
+        renderSidebar();
+      }, (err) => {
+        console.warn('Restore link listener error:', err.message);
+      });
+    }
+
+    function getPersonalRestoreUrl(uid) {
+      const base = window.location.origin + window.location.pathname;
+      return `${base}?restore=${encodeURIComponent(uid)}`;
+    }
+
+    window.copyRestoreLink = () => {
+      const input = document.getElementById('restore-link-input');
+      if (!input || !input.value) return;
+      input.select();
+      input.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      window.showToast('Personal restore link copied! Save it to reopen anytime.');
+    };
+
     let toastTimer = null;
     window.showToast = (msg, isError = false) => {
       const t = document.getElementById('toast');
@@ -718,6 +774,8 @@
       const profile = document.getElementById('user-profile');
       const pill = document.getElementById('mode-pill');
       const sidebar = document.getElementById('saved-sidebar');
+      const restoreCard = document.getElementById('restore-link-card');
+      const restoreInput = document.getElementById('restore-link-input');
 
       if (currentUser) {
         signInBtn.classList.add('hidden');
@@ -732,12 +790,17 @@
         pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap';
         pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Cloud Synced`;
         sidebar.classList.remove('md:hidden');
+        if (restoreCard && restoreInput) {
+          restoreInput.value = getPersonalRestoreUrl(currentUser.uid);
+          restoreCard.classList.remove('hidden');
+        }
       } else {
         signInBtn.classList.remove('hidden');
         profile.classList.add('hidden');
         profile.classList.remove('flex');
         pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap';
         pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Guest Mode (Session not saved)`;
+        if (restoreCard) restoreCard.classList.add('hidden');
       }
       renderSidebar();
     }
@@ -912,7 +975,7 @@
 
     function renderSidebar() {
       const list = document.getElementById('sidebar-sessions-list');
-      if (!currentUser) {
+      if (!currentUser && !restoreUidFromUrl) {
         list.innerHTML = `
           <div class="rounded-xl bg-slate-800/60 border border-slate-700/70 p-4 text-center space-y-2 mt-4">
             <p class="text-xs font-semibold text-slate-200">Guest Mode Active</p>
