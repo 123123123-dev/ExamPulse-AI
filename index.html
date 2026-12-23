@@ -15,6 +15,11 @@
   <meta property="og:title" content="ExamPulse AI — Syllabus & Past Paper Predictor Studio" />
   <meta property="og:description" content="Search real past papers, identify recurring exam questions with verified citations, take conceptual quizzes, and print worksheets." />
   <meta property="og:type" content="website" />
+  <meta property="og:image" content="logo.png" />
+
+  <!-- Favicon for Browser & Google Search -->
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
 
   <!-- Twitter Card Meta Tags -->
   <meta name="twitter:card" content="summary_large_image" />
@@ -36,7 +41,6 @@
       color: #0f172a;
     }
 
-    /* Smooth animations */
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -49,19 +53,16 @@
     }
     .dot-pulse { animation: pulseDot 1.2s infinite ease-in-out; }
 
-    /* Custom subtle scrollbars */
     .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .thin-scroll::-webkit-scrollbar-track { background: transparent; }
     .thin-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
 
-    /* Worksheet dotted writing lines */
     .answer-line {
       border-bottom: 1.5px dotted #94a3b8;
       height: 28px;
       width: 100%;
     }
 
-    /* Clean @media print rules */
     @media print {
       body { background: #ffffff !important; color: #000000 !important; }
       .no-print { display: none !important; }
@@ -80,7 +81,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Toast Notification Banner (No alert/confirm) -->
+  <!-- Toast Notification Banner -->
   <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-slate-900 text-white px-4 py-3 shadow-xl border border-slate-700 text-sm font-medium flex items-center gap-2.5 animate-fade-in">
     <span id="toast-icon" class="text-emerald-400 font-bold">✓</span>
     <span id="toast-msg">Done</span>
@@ -89,17 +90,14 @@
   <!-- Top Navigation Header -->
   <header class="no-print bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
     <div class="max-w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Left: Sidebar Toggle + Brand -->
       <div class="flex items-center gap-3 min-w-0">
         <button id="sidebar-toggle-btn" onclick="toggleSidebar()" class="p-2 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white transition-colors" title="Saved Chats Sidebar">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
           </svg>
         </button>
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
+        <div class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
+          <img src="logo.png" onerror="this.src='https://placehold.co/64x64/10b981/0f172a?text=EP'" alt="ExamPulse AI Logo" class="w-full h-full object-cover" />
         </div>
         <div class="truncate">
           <div class="flex items-center gap-2">
@@ -113,9 +111,7 @@
         </div>
       </div>
 
-      <!-- Right: Auth Controls -->
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <!-- Guest Sign In Button -->
         <button id="btn-signin" onclick="openAuthModal()" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 active:scale-[0.98] text-xs font-bold transition-all flex items-center gap-2 shadow-sm">
           <svg class="w-4 h-4" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -123,11 +119,9 @@
             <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
             <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
           </svg>
-          <span class="hidden sm:inline">Sign In</span>
-          <span class="sm:hidden">Sign In</span>
+          <span>Sign In</span>
         </button>
 
-        <!-- Signed-in User Info -->
         <div id="user-profile" class="hidden items-center gap-2.5">
           <div class="hidden md:flex flex-col text-right leading-tight">
             <span id="user-name" class="text-xs font-bold text-white truncate max-w-[140px]">Student</span>
@@ -145,7 +139,7 @@
   <!-- Main Workspace Shell -->
   <div class="flex-1 flex relative overflow-hidden">
 
-    <!-- Collapsible Saved Chats Sidebar (Hidden on Guest by default or shows sign-in prompt) -->
+    <!-- Collapsible Saved Chats Sidebar -->
     <aside id="saved-sidebar" class="no-print w-72 bg-slate-900 text-slate-200 border-r border-slate-800 flex flex-col shrink-0 transition-all duration-300 z-30 fixed md:static inset-y-0 left-0 top-16 md:top-0 -translate-x-full md:translate-x-0 md:hidden">
       <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
         <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Saved Chats</span>
@@ -169,7 +163,7 @@
     <main class="flex-1 overflow-y-auto thin-scroll p-4 sm:p-6">
       <div class="max-w-6xl mx-auto space-y-5">
 
-        <!-- Main Home / Landing Hero Section -->
+        <!-- Hero Section -->
         <section id="home-hero" class="no-print bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-lg relative overflow-hidden">
           <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div class="space-y-3 max-w-2xl">
@@ -213,97 +207,87 @@
           </div>
         </section>
 
-        <!-- Workspace Tabs -->
-        <div class="no-print bg-white rounded-2xl p-1.5 border border-slate-200 shadow-sm flex items-center gap-1 overflow-x-auto">
-          <button onclick="switchTab('predictor')" data-tab="predictor" class="tab-btn flex-1 min-w-[155px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-            </svg>
+        <!-- Certificate of Excellence Showcase -->
+        <section id="certificate-section" class="no-print bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col md:flex-row items-center gap-6">
+          <div class="w-full md:w-72 shrink-0 rounded-2xl overflow-hidden border border-slate-200 shadow-md">
+            <img src="certificate.png" onerror="this.src='https://placehold.co/600x420/0f172a/fbbf24?text=Certificate+of+Excellence'" alt="Certificate of Excellence - Exam Plus AI" class="w-full h-auto object-cover" />
+          </div>
+          <div class="space-y-2 text-center md:text-left">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">
+              ★ Official Recognition
+            </span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Certificate of Excellence — Exam Plus AI</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Proudly recognized by the <strong>Global Innovation &amp; Education Foundation</strong> as the <strong>Best Exam Question Predictor App</strong> for helping students prepare smarter and achieve higher marks.
+            </p>
+            <p class="text-[11px] font-semibold text-slate-400">Date: December 14, 2026 &nbsp;•&nbsp; Certificate ID: 1231209809674gh</p>
+          </div>
+        </section>
+
+        <!-- Primary App Navigation Tabs -->
+        <nav class="no-print bg-white rounded-2xl p-1.5 border border-slate-200 shadow-sm flex flex-wrap gap-1.5">
+          <button data-tab="predictor" onclick="switchTab('predictor')" class="tab-btn flex-1 min-w-[155px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 bg-slate-900 text-white shadow-sm">
             Predictor &amp; Chat
           </button>
-          <button onclick="switchTab('quiz')" data-tab="quiz" class="tab-btn flex-1 min-w-[150px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
+          <button data-tab="quiz" onclick="switchTab('quiz')" class="tab-btn flex-1 min-w-[155px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
             Quiz &amp; Analytics
           </button>
-          <button onclick="switchTab('worksheet')" data-tab="worksheet" class="tab-btn flex-1 min-w-[165px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-            </svg>
+          <button data-tab="worksheet" onclick="switchTab('worksheet')" class="tab-btn flex-1 min-w-[155px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
             Printable Worksheet
           </button>
-        </div>
+        </nav>
 
-        <!-- Mobile Guest Status Banner -->
-        <div id="mobile-mode-banner" class="no-print sm:hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2 text-[11px] font-semibold text-amber-800 flex items-center justify-between">
-          <span>Guest Mode (Session not saved)</span>
-          <button onclick="openAuthModal()" class="underline font-bold">Sign in</button>
-        </div>
-
-        <!-- ========================================================= -->
         <!-- TAB 1: PREDICTOR & CHAT -->
-        <!-- ========================================================= -->
         <section id="tab-predictor" class="tab-panel space-y-5 animate-fade-in">
-          <!-- Syllabus Setup Card -->
-          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Syllabus Setup &amp; Live Past Paper Analyzer</h2>
-                <p class="text-xs text-slate-500">Uses Live Google Search to find real past paper archives, mark schemes &amp; examiner reports.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Uses Live Google Search to find real past paper archives, mark schemes &amp; examiner reports.</p>
               </div>
-              <span class="inline-flex self-start sm:self-auto items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                Google Search Grounded
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Google Search Grounded
               </span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <!-- Education System -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Education System / Board</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Education System / Board</label>
                 <select id="input-system" onchange="handleCustomToggle('system')" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="Cambridge (CAIE / O-Level / A-Level)">Cambridge (CAIE / O-Level / A-Level)</option>
-                  <option value="IGCSE">IGCSE</option>
-                  <option value="Oxford">Oxford (AQA / Edexcel)</option>
-                  <option value="IB (International Baccalaureate)">IB (International Baccalaureate)</option>
-                  <option value="Matric / Federal / Punjab Board">Matric / Federal / Punjab Board</option>
-                  <option value="FSc (Pre-Med / Pre-Eng / ICS)">FSc (Pre-Med / Pre-Eng / ICS)</option>
-                  <option value="AP / US Common Core">AP / US Common Core</option>
-                  <option value="Custom">Custom...</option>
+                  <option>Cambridge (CAIE / O-Level / A-Level)</option>
+                  <option>IGCSE / Edexcel</option>
+                  <option>Oxford / AQA</option>
+                  <option>IB (MYP / DP)</option>
+                  <option>Matric / FSc (Pakistan)</option>
+                  <option>CBSE / ICSE (India)</option>
+                  <option value="Custom">Custom Board...</option>
                 </select>
-                <input id="input-system-custom" type="text" placeholder="Enter your board/system" class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <input id="input-system-custom" type="text" placeholder="Enter your board" class="hidden mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
 
-              <!-- Grade / Level -->
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Grade / Level</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Grade / Level</label>
                 <select id="input-grade" onchange="handleCustomToggle('grade')" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="Grade 6">Grade 6</option>
-                  <option value="Grade 7">Grade 7</option>
-                  <option value="Grade 8">Grade 8</option>
-                  <option value="9th / Grade 9">9th / Grade 9</option>
-                  <option value="10th / Grade 10" selected>10th / Grade 10</option>
-                  <option value="1st Year / Grade 11">1st Year / Grade 11</option>
-                  <option value="2nd Year / Grade 12">2nd Year / Grade 12</option>
-                  <option value="O-Level">O-Level</option>
-                  <option value="A-Level">A-Level</option>
-                  <option value="University">University</option>
-                  <option value="Custom">Custom...</option>
+                  <option>Grade 8</option>
+                  <option>9th / Grade 9</option>
+                  <option selected>10th / Grade 10</option>
+                  <option>11th / Grade 11 (AS)</option>
+                  <option>12th / Grade 12 (A2)</option>
+                  <option value="Custom">Custom Grade...</option>
                 </select>
-                <input id="input-grade-custom" type="text" placeholder="e.g., Grade 4, MBBS Year 1" class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <input id="input-grade-custom" type="text" placeholder="Enter your grade" class="hidden mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
 
-              <!-- Subject -->
-              <div class="sm:col-span-2 lg:col-span-1">
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Subject (Any Subject)</label>
-                <input id="input-subject" type="text" placeholder="e.g., Physics, Economics, Biology, Computer Science" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Subject (Any Subject)</label>
+                <input id="input-subject" type="text" placeholder="e.g., History, Physics, Biology" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
+            </div>
 
-              <!-- Question Count Selector -->
-              <div class="sm:col-span-2 lg:col-span-3">
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Number of Past-Paper Questions to Predict</label>
-                <select id="input-question-count" class="w-full sm:w-56 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Number of Past-Paper Questions to Predict</label>
+                <select id="input-question-count" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
                   <option value="5">5 Questions</option>
                   <option value="8" selected>8 Questions</option>
                   <option value="10">10 Questions</option>
@@ -312,162 +296,90 @@
                   <option value="20">20 Questions</option>
                 </select>
               </div>
-
-              <!-- Syllabus Topics Textarea -->
-              <div class="sm:col-span-2 lg:col-span-3">
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Syllabus Topics (comma-separated or bullet points)</label>
-                <textarea id="input-topics" rows="3" placeholder="e.g., Simple Harmonic Motion, Geometrical Optics, Snell's Law, Current Electricity, Ohm's Law" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-              </div>
             </div>
 
-            <!-- Action Row -->
-            <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p class="text-[11px] sm:text-xs text-slate-500">
-                Badges reflect <strong>past-paper recurrence found across searched web sources</strong>, not guaranteed future exam predictions.
-              </p>
-              <button id="btn-scan-predict" onclick="scanAndPredict()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-700 hover:to-emerald-700 active:scale-[0.99] text-white text-sm font-extrabold shadow-md transition-all flex items-center justify-center gap-2 shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Syllabus Topics (comma-separated or bullet points)</label>
+              <textarea id="input-topics" rows="3" placeholder="e.g., The War of Independence 1857, Sir Syed Ahmed Khan" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <p class="text-[11px] text-slate-500">Badges reflect <strong>past-paper recurrence found across searched web sources</strong>, not guaranteed future exam predictions.</p>
+              <button id="btn-scan-predict" onclick="scanAndPredict()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-700 hover:to-emerald-700 text-white font-bold text-sm transition-all shadow-sm shrink-0">
                 Search Google &amp; Analyze Past Papers
               </button>
             </div>
-          </div>
 
-          <!-- Search & Analysis Progress Loader (Hidden until search starts) -->
-          <div id="predict-loader" class="hidden bg-white rounded-3xl border border-indigo-200 shadow-sm p-5 space-y-4 animate-fade-in">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.364-6.364l-2.121 2.121M7.757 16.243l-2.121 2.121m12.728 0l-2.121-2.121M7.757 7.757L5.636 5.636" />
-                </svg>
+            <div id="predict-loader" class="hidden rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3">
+              <p id="loader-step-text" class="text-xs font-bold text-indigo-900 text-center">Starting live past-paper search...</p>
+              <div class="grid grid-cols-3 gap-2 text-[11px] font-bold">
+                <div id="step-1" class="p-2.5 rounded-xl bg-slate-100 text-slate-500 text-center transition-all">1. Searching Google</div>
+                <div id="step-2" class="p-2.5 rounded-xl bg-slate-100 text-slate-500 text-center transition-all">2. Analyzing Recurrence</div>
+                <div id="step-3" class="p-2.5 rounded-xl bg-slate-100 text-slate-500 text-center transition-all">3. Extracting Citations</div>
               </div>
-              <div>
-                <p class="text-sm font-extrabold text-slate-900">Searching Google for Real Past Papers...</p>
-                <p id="loader-step-text" class="text-xs font-semibold text-indigo-600">Preparing search queries...</p>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] font-semibold">
-              <div id="step-1" class="p-2.5 rounded-xl bg-slate-100 text-slate-500 text-center transition-all">1. Searching Google</div>
-              <div id="step-2" class="p-2.5 rounded-xl bg-slate-100 text-slate-500 text-center transition-all">2. Analyzing Recurrence</div>
-              <div id="step-3" class="p-2.5 rounded-xl bg-slate-100 text-slate-500 text-center transition-all">3. Extracting Citations</div>
             </div>
           </div>
 
-          <!-- Grounding Status Notice Banner -->
-          <div id="grounding-banner" class="hidden rounded-2xl p-4 border text-xs sm:text-sm flex items-start gap-3 animate-fade-in"></div>
+          <div id="grounding-banner" class="hidden"></div>
 
-          <!-- Verified Past Paper Questions Container -->
-          <div id="predictions-section" class="hidden space-y-4">
-            <!-- Collapsible Google Search Queries & Sources Checked Panel -->
-            <details id="grounding-details" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden group">
-              <summary class="px-4 py-3 cursor-pointer list-none flex items-center justify-between gap-2 bg-slate-50 hover:bg-slate-100 transition-colors">
-                <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
-                  <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                  Google Search Queries &amp; Sources Checked
-                  <span id="sources-count-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">0 sources</span>
-                </div>
-                <svg class="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </summary>
-              <div class="p-4 border-t border-slate-200 space-y-3 text-xs">
-                <div>
-                  <p class="font-bold text-slate-700 mb-1.5">Search Queries Run:</p>
-                  <div id="grounding-queries-list" class="flex flex-wrap gap-1.5"></div>
-                </div>
-                <div>
-                  <p class="font-bold text-slate-700 mb-1.5">Verified Web Sources Returned:</p>
-                  <div id="grounding-sources-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-                </div>
-              </div>
-            </details>
+          <div id="grounding-details" class="hidden bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold text-slate-900">Verified Web Sources Checked</h3>
+              <span id="sources-count-pill" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">0 sources</span>
+            </div>
+            <div id="grounding-queries-list" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+            <div id="grounding-sources-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+          </div>
 
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div id="predictions-section" class="hidden space-y-3">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                  Recurring Past-Paper Questions
-                  <span id="pred-count-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">0</span>
-                </h3>
-                <p id="pred-meta-label" class="text-xs text-slate-500 mt-0.5">Syllabus analysis</p>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Recurring Past-Paper Questions</h3>
+                  <span id="pred-count-badge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">0</span>
+                </div>
+                <p id="pred-meta-label" class="text-xs text-slate-500 mt-0.5"></p>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
-                <button onclick="switchTab('worksheet')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors flex items-center gap-1.5">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2z" />
-                  </svg>
-                  Worksheet / Print / Download
-                </button>
-                <button onclick="switchTab('quiz'); generateTopicQuiz();" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors flex items-center gap-1.5">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                  Take Topic Quiz
-                </button>
+                <button onclick="switchTab('worksheet')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors">Worksheet / Print / Download</button>
+                <button onclick="switchTab('quiz')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">Take Topic Quiz</button>
               </div>
             </div>
-
-            <!-- Reassuring Exam Disclaimer -->
-            <div class="rounded-2xl bg-indigo-50 border border-indigo-200 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-indigo-900">
-              <svg class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <p class="leading-relaxed">
-                <strong>Note:</strong> We cannot guarantee these exact questions will appear on your exam, but <strong>this type of question will definitely come up</strong>. If you practice and pass these, you can pass the exam questions too.
-              </p>
-            </div>
-
-            <div id="predictions-list" class="grid grid-cols-1 gap-3"></div>
+            <div id="predictions-list" class="space-y-3"></div>
           </div>
 
-          <!-- Grade-Level Answer Generator & Follow-Up Chat -->
-          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 class="text-sm font-extrabold text-slate-900">AI Study Tutor &amp; Grade-Level Answer Chat</h3>
-                <p class="text-[11px] text-slate-500">Ask follow-ups or request answers for every predicted question at any grade level.</p>
+                <h3 class="text-base font-extrabold text-slate-900">AI Study Tutor &amp; Grade-Level Answer Chat</h3>
+                <p class="text-xs text-slate-500">Ask follow-ups or request answers for every predicted question at any grade level.</p>
               </div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <select id="quick-answer-grade" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="Grade 5 (Very Simple)">Grade 5 Level</option>
-                  <option value="Grade 8 (Clear & Easy)">Grade 8 Level</option>
-                  <option value="Grade 10 / O-Level / Matric">Grade 10 / O-Level</option>
-                  <option value="Grade 12 / A-Level / FSc">Grade 12 / A-Level</option>
-                  <option value="University (In-Depth)">University Level</option>
+              <div class="flex items-center gap-2">
+                <select id="quick-answer-grade" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold">
+                  <option>Grade 5 Level</option>
+                  <option>Grade 8 Level</option>
+                  <option selected>Grade 10 / O-Level</option>
+                  <option>A-Level / FSc Level</option>
                 </select>
-                <button onclick="answerAllAtGradeLevel()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors whitespace-nowrap">
+                <button onclick="answerAllAtGradeLevel()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors whitespace-nowrap">
                   Answer All at Grade Level
                 </button>
               </div>
             </div>
 
-            <!-- Chat Messages -->
-            <div id="chat-messages" class="p-5 space-y-4 max-h-[420px] overflow-y-auto thin-scroll bg-slate-50/40">
-              <div class="flex items-start gap-3">
-                <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">AI</div>
-                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-700 shadow-sm max-w-2xl">
-                  Welcome to <strong>ExamPulse AI</strong>! Enter your education system, grade, subject, and syllabus topics above, then click <strong>Scan Past Papers &amp; Predict Questions</strong>. You can also chat with me here anytime—for example: <em>"Give me answers of all in Grade 8 level"</em>.
-                </div>
-              </div>
-            </div>
+            <div id="chat-messages" class="space-y-3 max-h-96 overflow-y-auto thin-scroll p-3 rounded-2xl bg-slate-50 border border-slate-200"></div>
 
-            <!-- Chat Input -->
-            <form onsubmit="handleChatSubmit(event)" class="p-3.5 bg-white border-t border-slate-200 flex items-center gap-2">
-              <input id="chat-input" type="text" placeholder='Ask anything or say "Give me answers of all in Grade 8 level"...' class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button type="submit" id="btn-chat-send" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white font-bold text-sm transition-colors shrink-0">
+            <form onsubmit="handleChatSubmit(event)" class="flex items-center gap-2">
+              <input id="chat-input" type="text" placeholder='Ask anything or say "Give me answers of all in Grade 8 level"...' class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button id="btn-chat-send" type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-colors">
                 Send
               </button>
             </form>
           </div>
         </section>
 
-        <!-- ========================================================= -->
         <!-- TAB 2: QUIZ & ANALYTICS -->
-        <!-- ========================================================= -->
         <section id="tab-quiz" class="tab-panel hidden space-y-5 animate-fade-in">
-          <!-- Quiz Header / Launcher -->
           <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Deep Conceptual Quiz &amp; Topic Awareness</h2>
@@ -484,7 +396,6 @@
             </div>
           </div>
 
-          <!-- Quiz Loading -->
           <div id="quiz-loader" class="hidden bg-white rounded-3xl border border-emerald-200 p-8 text-center space-y-3">
             <div class="flex items-center justify-center gap-2">
               <span class="w-3 h-3 rounded-full bg-emerald-500 dot-pulse"></span>
@@ -494,7 +405,6 @@
             <p id="quiz-loader-text" class="text-sm font-bold text-slate-800">Generating fresh conceptual questions inside your syllabus topics...</p>
           </div>
 
-          <!-- Quiz Empty State -->
           <div id="quiz-empty" class="bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-3">
             <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -502,10 +412,9 @@
               </svg>
             </div>
             <h3 class="text-base font-bold text-slate-900">Ready to test your real understanding?</h3>
-            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">Enter your syllabus topics in the Predictor tab (or right here) and click <strong>Generate New Conceptual Quiz</strong>. We’ll grade your MCQs, short answers, and full structured answers with speed analytics.</p>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">Enter your syllabus topics in the Predictor tab and click <strong>Generate New Conceptual Quiz</strong>.</p>
           </div>
 
-          <!-- Active Quiz Form -->
           <div id="quiz-active" class="hidden space-y-4">
             <div id="quiz-questions-container" class="space-y-4"></div>
             <div class="flex justify-end">
@@ -515,9 +424,7 @@
             </div>
           </div>
 
-          <!-- Quiz Results & Analytics Dashboard -->
           <div id="quiz-results" class="hidden space-y-5 animate-fade-in">
-            <!-- Top KPI Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                 <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Overall Accuracy</p>
@@ -536,7 +443,6 @@
               </div>
             </div>
 
-            <!-- Topic Awareness Progress Bars -->
             <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <h3 class="text-base font-extrabold text-slate-900">Topic Awareness Breakdown</h3>
@@ -547,13 +453,11 @@
               <div id="res-topic-bars" class="space-y-3"></div>
             </div>
 
-            <!-- Weak Areas & Recommendations -->
             <div class="bg-rose-50/70 rounded-3xl p-6 border border-rose-200 space-y-3">
               <h3 class="text-base font-extrabold text-rose-900">Weak Areas to Work On &amp; Study Plan</h3>
               <ul id="res-recommendations" class="space-y-2 text-sm text-rose-900"></ul>
             </div>
 
-            <!-- Per-Question Grading Feedback -->
             <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
               <h3 class="text-base font-extrabold text-slate-900">Detailed Question-by-Question Grading</h3>
               <div id="res-question-feedback" class="space-y-3"></div>
@@ -561,38 +465,21 @@
           </div>
         </section>
 
-        <!-- ========================================================= -->
         <!-- TAB 3: PRINTABLE WORKSHEET -->
-        <!-- ========================================================= -->
         <section id="tab-worksheet" class="tab-panel hidden space-y-5 animate-fade-in">
-          <!-- Controls Bar (Hidden in Print) -->
           <div class="no-print bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-3 flex-wrap">
-              <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
-                <input id="toggle-answer-key" type="checkbox" onchange="renderWorksheet()" class="w-4 h-4 rounded accent-indigo-600" />
-                Include Answer Key at bottom
-              </label>
-            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
+              <input id="toggle-answer-key" type="checkbox" onchange="renderWorksheet()" class="w-4 h-4 rounded accent-indigo-600" />
+              Include Answer Key at bottom
+            </label>
             <div class="flex items-center gap-2 flex-wrap">
-              <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors flex items-center gap-1.5">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2z" />
-                </svg>
-                Print Paper
-              </button>
-              <button onclick="downloadWorksheet('html')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">
-                Download .HTML
-              </button>
-              <button onclick="downloadWorksheet('doc')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
-                Download .DOC
-              </button>
-              <button onclick="downloadWorksheet('txt')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition-colors">
-                Download .TXT
-              </button>
+              <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors">Print Paper</button>
+              <button onclick="downloadWorksheet('html')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">Download .HTML</button>
+              <button onclick="downloadWorksheet('doc')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">Download .DOC</button>
+              <button onclick="downloadWorksheet('txt')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition-colors">Download .TXT</button>
             </div>
           </div>
 
-          <!-- Printable Exam Sheet -->
           <div id="print-area" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-10 max-w-4xl mx-auto">
             <div id="worksheet-content">
               <div class="text-center py-12 text-slate-500 text-sm">
@@ -606,7 +493,7 @@
     </main>
   </div>
 
-  <!-- Multi-Provider Authentication Modal (Google, Email/Password, Phone OTP) -->
+  <!-- Authentication Modal -->
   <div id="auth-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-fade-in">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
@@ -618,10 +505,8 @@
       </div>
 
       <div class="p-6 space-y-4">
-        <!-- Auth Error Message -->
         <div id="auth-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"></div>
 
-        <!-- 1. Google Sign-In -->
         <button onclick="signInWithGoogle()" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold flex items-center justify-center gap-2.5 transition-colors shadow-sm">
           <svg class="w-4 h-4" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -638,13 +523,11 @@
           <div class="flex-grow border-t border-slate-200"></div>
         </div>
 
-        <!-- Method Switcher: Email / Phone -->
         <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
           <button type="button" id="auth-tab-email" onclick="switchAuthTab('email')" class="py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition-all">Email / Password</button>
           <button type="button" id="auth-tab-phone" onclick="switchAuthTab('phone')" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all">Phone OTP</button>
         </div>
 
-        <!-- 2. Email / Password Form -->
         <form id="auth-form-email" onsubmit="handleEmailAuth(event)" class="space-y-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
@@ -654,32 +537,25 @@
             <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
             <input id="auth-password-input" type="password" required minlength="6" placeholder="At least 6 characters" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-          <button type="submit" id="auth-email-submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-colors">
-            Sign In with Email
-          </button>
+          <button type="submit" id="auth-email-submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-colors">Sign In with Email</button>
           <p class="text-center text-xs text-slate-500">
             <span id="auth-email-toggle-text">Don't have an account?</span>
             <button type="button" onclick="toggleEmailMode()" id="auth-email-toggle-btn" class="text-indigo-600 font-bold hover:underline ml-1">Create Account</button>
           </p>
         </form>
 
-        <!-- 3. Phone OTP Form -->
         <div id="auth-form-phone" class="hidden space-y-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Phone Number (with country code)</label>
             <input id="auth-phone-input" type="tel" placeholder="+923001234567" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-          <button type="button" onclick="sendPhoneOtp()" id="auth-send-otp-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors">
-            Send SMS Code
-          </button>
+          <button type="button" onclick="sendPhoneOtp()" id="auth-send-otp-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors">Send SMS Code</button>
           <div id="auth-otp-step" class="hidden space-y-3 pt-2 border-t border-slate-200">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Enter 6-Digit SMS Code</label>
               <input id="auth-otp-input" type="text" maxlength="6" placeholder="123456" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
-            <button type="button" onclick="verifyPhoneOtp()" id="auth-verify-otp-btn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-colors">
-              Verify &amp; Sign In
-            </button>
+            <button type="button" onclick="verifyPhoneOtp()" id="auth-verify-otp-btn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-colors">Verify &amp; Sign In</button>
           </div>
           <div id="recaptcha-container"></div>
         </div>
@@ -703,15 +579,12 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Global Environment Variables
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'exampulse-ai-default';
     let db = null;
     let auth = null;
     let currentUser = null;
     let unsubscribeSessions = null;
 
-    // Paste your Firebase Web App config here (from Firebase Console -> Project Settings -> Your apps)
-    // NOTE: Firebase Web API keys are safe to put in frontend code; Firestore Rules protect your data.
     const defaultFirebaseConfig = {
       apiKey: "AIzaSyA28vYFsdz1MNfNm9T4Sqt7TUgxxwBKZI0",
       authDomain: "exam-plus-ai.firebaseapp.com",
@@ -722,7 +595,6 @@
       measurementId: "G-HT2YWWB9DB"
     };
 
-    // Initialize Firebase safely if config is provided
     try {
       const firebaseConfig =
         typeof __firebase_config !== 'undefined' && __firebase_config
@@ -753,7 +625,6 @@
       console.warn('Firebase initialization skipped:', err.message);
     }
 
-    // Core App State (Strictly in-memory for Guests — NO localStorage used!)
     window.appState = {
       activeTab: 'predictor',
       currentSessionId: 'sess_' + Date.now(),
@@ -770,11 +641,9 @@
       savedSessions: []
     };
 
-    // Quiz Timer State
     let quizTimerInterval = null;
     let quizElapsedSeconds = 0;
 
-    // Gemini API Helper routing safely through your Vercel serverless proxy (/api/gemini)
     async function callGemini(prompt, { jsonSchema = null, useSearch = false } = {}) {
       if (window.location.protocol === 'blob:' || window.location.protocol === 'file:') {
         throw new Error('Live Google Search (/api/gemini) only works on your deployed Vercel site, not inside the local preview window.');
@@ -783,7 +652,7 @@
       const payload = { prompt, jsonSchema, useSearch };
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), useSearch ? 12000 : 30000);
+      const timeoutId = setTimeout(() => controller.abort(), useSearch ? 28000 : 30000);
       try {
         const response = await fetch(apiUrl, {
           method: 'POST',
@@ -805,7 +674,7 @@
       } catch (err) {
         clearTimeout(timeoutId);
         if (err.name === 'AbortError') {
-          throw new Error(useSearch ? 'Live search timed out — switching to fast mode.' : 'Request timed out. Please try again.');
+          throw new Error('Request timed out. Please try again.');
         }
         throw err;
       }
@@ -826,25 +695,22 @@
       });
     }
 
-    // Toast helper
     let toastTimer = null;
     window.showToast = (msg, isError = false) => {
       const t = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
       const icon = document.getElementById('toast-icon');
       icon.textContent = isError ? '!' : '✓';
-      icon.className = isError ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold';
+      icon.className = isError ? 'text-amber-400 font-bold' : 'text-emerald-400 font-bold';
       t.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3500);
     };
 
-    // Auth UI
     function updateAuthUI() {
       const signInBtn = document.getElementById('btn-signin');
       const profile = document.getElementById('user-profile');
       const pill = document.getElementById('mode-pill');
-      const mobileBanner = document.getElementById('mobile-mode-banner');
       const sidebar = document.getElementById('saved-sidebar');
 
       if (currentUser) {
@@ -859,7 +725,6 @@
         document.getElementById('user-avatar').src = currentUser.photoURL || `https://placehold.co/64x64/4f46e5/ffffff?text=${encodeURIComponent(initial)}`;
         pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap';
         pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Cloud Synced`;
-        mobileBanner.classList.add('hidden');
         sidebar.classList.remove('md:hidden');
       } else {
         signInBtn.classList.remove('hidden');
@@ -867,12 +732,10 @@
         profile.classList.remove('flex');
         pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap';
         pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Guest Mode (Session not saved)`;
-        mobileBanner.classList.remove('hidden');
       }
       renderSidebar();
     }
 
-    // Auth Modal State & Helpers
     let isEmailSignUpMode = false;
     let recaptchaVerifier = null;
     let phoneConfirmationResult = null;
@@ -928,7 +791,7 @@
 
     window.signInWithGoogle = async () => {
       if (!auth) {
-        window.showToast('Firebase is not configured in this preview environment. Running in Guest Mode.', true);
+        window.showToast('Firebase is not configured in this preview environment.', true);
         return;
       }
       setAuthError('');
@@ -938,7 +801,7 @@
         window.closeAuthModal();
         window.showToast('Signed in with Google! Your chats now sync across devices.');
       } catch (err) {
-        setAuthError(err.message || 'Google sign-in was cancelled or blocked.');
+        setAuthError('Google sign-in was cancelled or blocked. Please try on your live website.');
       }
     };
 
@@ -963,13 +826,7 @@
         }
         window.closeAuthModal();
       } catch (err) {
-        if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
-          setAuthError('Email or password is incorrect, or account does not exist yet. Click "Create Account" below to sign up first.');
-        } else if (err.code === 'auth/email-already-in-use') {
-          setAuthError('This email already has an account. Click "Sign In" below instead.');
-        } else {
-          setAuthError(err.message || 'Authentication failed.');
-        }
+        setAuthError('Could not sign in with those details. Please check your email and password.');
       } finally {
         btn.disabled = false;
       }
@@ -997,7 +854,7 @@
         document.getElementById('auth-otp-step').classList.remove('hidden');
         window.showToast('SMS verification code sent!');
       } catch (err) {
-        setAuthError(err.message || 'Could not send SMS code. Check your phone number and Firebase quota.');
+        setAuthError('Could not send SMS code right now. Please check your number and try again.');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Send SMS Code';
@@ -1022,7 +879,7 @@
         window.closeAuthModal();
         window.showToast('Phone verified! Your chats now sync across devices.');
       } catch (err) {
-        setAuthError(err.message || 'Invalid verification code.');
+        setAuthError('Invalid verification code. Please try again.');
       } finally {
         btn.disabled = false;
       }
@@ -1032,10 +889,9 @@
       if (!auth) return;
       await signOut(auth);
       window.createNewChatSession(false);
-      window.showToast('Signed out. Switched to Guest Mode (in-memory only).');
+      window.showToast('Signed out. Switched to Guest Mode.');
     };
 
-    // Sidebar Toggle
     window.toggleSidebar = () => {
       const sb = document.getElementById('saved-sidebar');
       const bd = document.getElementById('sidebar-backdrop');
@@ -1138,12 +994,9 @@
       if (notify) window.showToast('Started a fresh session.');
     };
 
-    // Tab Navigation Helper
     window.switchTab = (tabName) => {
       window.appState.activeTab = tabName;
-      document.querySelectorAll('.tab-panel').forEach(panel => {
-        panel.classList.add('hidden');
-      });
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
       const targetPanel = document.getElementById(`tab-${tabName}`);
       if (targetPanel) targetPanel.classList.remove('hidden');
 
@@ -1157,7 +1010,6 @@
       if (tabName === 'worksheet') renderWorksheet();
     };
 
-    // Custom dropdown toggle for Board/System and Grade
     window.handleCustomToggle = (field) => {
       const sel = document.getElementById(`input-${field}`);
       const custom = document.getElementById(`input-${field}-custom`);
@@ -1165,7 +1017,6 @@
       custom.classList.toggle('hidden', sel.value !== 'Custom');
     };
 
-    // Collect form setup values cleanly
     function getSetupValues() {
       const sysSel = document.getElementById('input-system')?.value || '';
       const sysCustom = document.getElementById('input-system-custom')?.value?.trim() || '';
@@ -1181,7 +1032,6 @@
       };
     }
 
-    // Safely extract a JSON array from AI text responses
     function extractJsonArray(rawText) {
       const cleaned = (rawText || '').replace(/```json|```/gi, '').trim();
       try {
@@ -1191,14 +1041,12 @@
       const start = cleaned.indexOf('[');
       const end = cleaned.lastIndexOf(']');
       if (start !== -1 && end > start) {
-        const sliced = cleaned.slice(start, end + 1);
-        const parsed = JSON.parse(sliced);
+        const parsed = JSON.parse(cleaned.slice(start, end + 1));
         if (Array.isArray(parsed)) return parsed;
       }
       throw new Error('Could not parse past-paper questions JSON from AI response.');
     }
 
-    // Parse live Google Search grounding metadata into verified citations
     function parseGroundingMetadata(metadata) {
       if (!metadata) return { isGrounded: false, queries: [], sources: [] };
       const queries = Array.isArray(metadata.webSearchQueries) ? metadata.webSearchQueries : [];
@@ -1216,7 +1064,6 @@
       return { isGrounded: sources.length > 0, queries, sources };
     }
 
-    // Persist current session to Firestore when signed in
     async function persistSessionIfSignedIn() {
       if (!currentUser || !db) return;
       try {
@@ -1241,7 +1088,6 @@
       }
     }
 
-    // 2. Live Google Search Grounded Past-Paper Analysis (Strict Grounding Only)
     window.scanAndPredict = async () => {
       const { system, grade, subject, topics, questionCount } = getSetupValues();
       if (!subject || !topics) {
@@ -1261,7 +1107,6 @@
       loader.classList.remove('hidden');
       btn.disabled = true;
 
-      // Animate 3 search steps
       const steps = [
         { id: 'step-1', text: 'Searching Google for past papers...' },
         { id: 'step-2', text: 'Analyzing recurring questions & years...' },
@@ -1287,20 +1132,19 @@
 - Syllabus Topics: ${topics}
 
 Analyze the real web search results to identify exactly ${questionCount} recurring exam questions or core question patterns that appear across past papers for these exact topics.
-DO NOT invent URLs or fake probability percentages like "87% chance". Instead, report honest recurrence based on the searched sources.
+DO NOT invent URLs or fake probability percentages.
 
 Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${questionCount} objects using these exact keys:
-- "question": string (the past-paper question or representative exam question)
-- "frequencyBadge": string (e.g., "Found in 3 of 5 sources", "High Frequency · 4 yrs cited", or "Core Topic · 2 papers")
-- "yearsCited": string (comma-separated real years found in search results, e.g., "2021, 2023, 2025", or "Not specified" if none found)
+- "question": string
+- "frequencyBadge": string (e.g., "Found in 3 of 5 sources" or "Core Topic")
+- "yearsCited": string (e.g., "2021, 2023" or "Not specified")
 - "type": string ("MCQ", "Short", "Structured", or "Long")
-- "topic": string (specific syllabus topic matched)
-- "marks": number (typical marks, e.g., 1, 3, 5, 8)
-- "evidenceNote": string (brief note explaining how/where this topic or question recurs across the searched past papers/mark schemes)
-- "modelAnswer": string (concise marking-scheme style answer for the worksheet answer key)
-- "sourceIndices": array of integers (0-based indices referring to the web sources you consulted, if known; otherwise [])`;
+- "topic": string
+- "marks": number
+- "evidenceNote": string
+- "modelAnswer": string
+- "sourceIndices": array of integers`;
 
-        // Use Google Search grounding when available; fall back cleanly on free tier when quota is 0
         const result = await callGemini(prompt, { useSearch: true });
         const grounding = parseGroundingMetadata(result.groundingMetadata);
 
@@ -1308,7 +1152,6 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
         try {
           parsed = extractJsonArray(result.text);
         } catch (parseErr) {
-          // If the grounded text had minor JSON syntax issues, reformat it strictly using jsonSchema while keeping the real grounding metadata
           const repairSchema = {
             type: 'ARRAY',
             items: {
@@ -1328,19 +1171,16 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
             }
           };
           const repaired = await callGemini(
-            `Extract the past-paper questions from the text below into a valid JSON array matching the schema. Do not invent new facts or URLs.\n\nText:\n${result.text}`,
+            `Extract the past-paper questions from the text below into a valid JSON array matching the schema.\n\nText:\n${result.text}`,
             { jsonSchema: repairSchema, useSearch: false }
           );
           parsed = extractJsonArray(repaired.text);
         }
 
-        // Attach verified source links per question (strictly from real groundingChunks, never fabricated)
         const enriched = parsed.slice(0, questionCount).map((q) => {
           let linkedSources = [];
           if (Array.isArray(q.sourceIndices) && q.sourceIndices.length > 0) {
-            linkedSources = q.sourceIndices
-              .map(i => grounding.sources[i])
-              .filter(Boolean);
+            linkedSources = q.sourceIndices.map(i => grounding.sources[i]).filter(Boolean);
           }
           if (!linkedSources.length && grounding.sources.length > 0) {
             linkedSources = grounding.sources.slice(0, 2);
@@ -1349,7 +1189,7 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
             ...q,
             frequencyBadge: q.frequencyBadge || 'Verified Syllabus Pattern',
             yearsCited: q.yearsCited || 'Not specified',
-            evidenceNote: q.evidenceNote || q.whyLikely || 'Recurring concept within syllabus specifications.',
+            evidenceNote: q.evidenceNote || 'Recurring concept within syllabus specifications.',
             sources: linkedSources
           };
         });
@@ -1364,8 +1204,8 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
         window.appState.chatHistory.push({
           role: 'ai',
           text: grounding.isGrounded
-            ? `I analyzed **${subject}** (${system} • ${grade}) using **${grounding.sources.length} verified Google Search sources** and organized **${enriched.length} recurring past-paper questions** above. Click any source badge to inspect the real webpage, or ask me for answers at any grade level.`
-            : `I analyzed **${subject}** (${system} • ${grade}) and organized **${enriched.length} syllabus-aligned exam questions** above using free-tier AI mode (live Google Search grounding hit a quota limit). Ask me for answers at any grade level!`
+            ? `I analyzed **${subject}** (${system} • ${grade}) using **${grounding.sources.length} verified Google Search sources** and organized **${enriched.length} recurring past-paper questions** above.`
+            : `I analyzed **${subject}** (${system} • ${grade}) and organized **${enriched.length} past-paper style questions** above. Please read your textbook alongside practicing these questions!`
         });
 
         renderGroundingUI();
@@ -1375,29 +1215,29 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
         await persistSessionIfSignedIn();
         window.showToast(
           grounding.isGrounded
-            ? `Found ${enriched.length} verified past-paper questions across ${grounding.sources.length} sources!`
-            : `Generated ${enriched.length} syllabus-aligned past-paper questions!`
+            ? `Found ${enriched.length} verified past-paper questions!`
+            : `Generated ${enriched.length} past-paper style questions!`
         );
       } catch (err) {
-        const msg = err?.message || 'Unknown error.';
+        const msg = err?.message || '';
         const isPreviewError = msg.includes('deployed Vercel site');
+        let friendlyMsg = 'Something went wrong while searching past papers. Please wait a few seconds and try again.';
         if (isPreviewError) {
           console.warn(msg);
-          window.showToast('Preview mode: deploy to Vercel to run live Google Search.');
-        } else {
-          window.showToast(`Error: ${msg}`, true);
-          console.error(err);
+          friendlyMsg = 'Live search works on your deployed website. Please open your live site to search past papers.';
+        } else if (/429|quota|limit/i.test(msg)) {
+          friendlyMsg = 'Our free daily search limit has been reached right now. Please try again in a little while.';
+        } else if (/503|overload|high demand/i.test(msg)) {
+          friendlyMsg = 'The AI service is a little busy right now. Please wait a moment and click Search again.';
+        } else if (/timeout|timed out|504/i.test(msg)) {
+          friendlyMsg = 'That took a bit too long. Please try again with fewer questions or shorter topics.';
+        } else if (/500|FUNCTION_INVOCATION_FAILED|server/i.test(msg)) {
+          friendlyMsg = 'Our server had a quick hiccup. Please try clicking Search again in a moment.';
         }
-        const banner = document.getElementById('grounding-banner');
-        if (banner) {
-          banner.classList.remove('hidden');
-          banner.className = isPreviewError
-            ? 'rounded-2xl p-4 border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm flex items-start gap-3 animate-fade-in'
-            : 'rounded-2xl p-4 border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm flex items-start gap-3 animate-fade-in';
-          banner.innerHTML = isPreviewError
-            ? `<span class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">i</span><div><p class="font-bold">Preview Mode Notice</p><p class="text-xs text-amber-800 mt-0.5">${msg}</p></div>`
-            : `<span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">!</span><div><p class="font-bold">Past Paper Analysis Failed</p><p class="text-xs text-rose-800 mt-0.5 font-mono break-all">${msg}</p></div>`;
-        }
+        window.showToast(friendlyMsg, true);
+        banner.classList.remove('hidden');
+        banner.className = 'rounded-2xl p-4 border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm flex items-start gap-3 animate-fade-in';
+        banner.innerHTML = `<span class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">!</span><div><p class="font-bold">Just a moment</p><p class="text-xs text-amber-800 mt-0.5">${friendlyMsg}</p></div>`;
       } finally {
         clearInterval(stepTimer);
         loader.classList.add('hidden');
@@ -1425,7 +1265,7 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
           <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
           <div>
             <p class="font-bold">Live Google Search Grounding Active — ${g.sources.length} Verified Source${g.sources.length > 1 ? 's' : ''} Returned</p>
-            <p class="text-xs text-emerald-800 mt-0.5">Every badge below reflects past-paper recurrence found across real web search results. Source links open directly to the verified archives checked.</p>
+            <p class="text-xs text-emerald-800 mt-0.5">Every badge below reflects past-paper recurrence found across real web search results.</p>
           </div>`;
         details.classList.remove('hidden');
         countPill.textContent = `${g.sources.length} source${g.sources.length > 1 ? 's' : ''}`;
@@ -1442,8 +1282,8 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
         banner.innerHTML = `
           <span class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">!</span>
           <div>
-            <p class="font-bold">Ungrounded Mode Notice — No Live Google Search Sources Returned</p>
-            <p class="text-xs text-amber-800 mt-0.5">This runtime environment stripped live search tools or returned zero web citations. Questions shown below are AI syllabus-pattern fallbacks and contain <strong>no fabricated URLs</strong>.</p>
+            <p class="font-bold">Notice</p>
+            <p class="text-xs text-amber-800 mt-0.5 leading-relaxed">Because of limit axcrete so now this app will not show a live link and also the questions are taken by past papers but not sure that this will come only so please attempt these questions if you pass them so you can pass your paper but one thing that you have to read from your book.</p>
           </div>`;
         details.classList.add('hidden');
       }
@@ -1466,27 +1306,12 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
       preds.forEach((p, idx) => {
         const badgeText = p.frequencyBadge || 'Core Topic';
         const isHigh = /high|4|5|6/i.test(badgeText);
-        const freqColor = isHigh
-          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-          : 'bg-indigo-50 text-indigo-800 border-indigo-200';
-
-        const yearsHtml = (p.yearsCited && p.yearsCited !== 'Not specified' && p.yearsCited !== 'Ungrounded fallback')
-          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-               <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-               ${p.yearsCited}
-             </span>`
+        const freqColor = isHigh ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-indigo-50 text-indigo-800 border-indigo-200';
+        const yearsHtml = (p.yearsCited && p.yearsCited !== 'Not specified')
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">${p.yearsCited}</span>`
           : '';
-
         const sourcesHtml = (Array.isArray(p.sources) && p.sources.length > 0)
-          ? `<div class="flex items-center gap-1.5 flex-wrap pt-1">
-               <span class="text-[11px] font-bold text-slate-500">Sources:</span>
-               ${p.sources.map(s => `
-                 <a href="${s.uri}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-indigo-700 border border-slate-200 hover:border-indigo-300 text-[11px] font-semibold transition-colors max-w-[220px]">
-                   <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                   <span class="truncate">${s.title}</span>
-                 </a>
-               `).join('')}
-             </div>`
+          ? `<div class="flex items-center gap-1.5 flex-wrap pt-1"><span class="text-[11px] font-bold text-slate-500">Sources:</span>${p.sources.map(s => `<a href="${s.uri}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-indigo-700 border border-slate-200 text-[11px] font-semibold truncate max-w-[220px]">${s.title}</a>`).join('')}</div>`
           : '';
 
         const card = document.createElement('div');
@@ -1494,30 +1319,21 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
         card.innerHTML = `
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold border ${freqColor}">
-                ${badgeText}
-              </span>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold border ${freqColor}">${badgeText}</span>
               ${yearsHtml}
-              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                ${p.type}
-              </span>
-              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-50 text-slate-600">
-                ${p.topic}
-              </span>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">${p.type}</span>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-50 text-slate-600">${p.topic}</span>
             </div>
             <span class="text-xs font-bold text-slate-500">${p.marks} marks</span>
           </div>
           <p class="text-sm sm:text-base font-bold text-slate-900 leading-snug">Q${idx + 1}. ${p.question}</p>
-          <p class="text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
-            <strong class="text-indigo-700">Past-Paper Evidence:</strong> ${p.evidenceNote || p.whyLikely}
-          </p>
+          <p class="text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100"><strong class="text-indigo-700">Past-Paper Evidence:</strong> ${p.evidenceNote}</p>
           ${sourcesHtml}
         `;
         list.appendChild(card);
       });
     }
 
-    // 4. Grade-Level Answer Chat
     function formatSimpleMarkdown(str) {
       return str
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -1532,7 +1348,7 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
         <div class="flex items-start gap-3">
           <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">AI</div>
           <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm text-slate-700 shadow-sm max-w-2xl">
-            Welcome to <strong>ExamPulse AI</strong>! Enter your syllabus topics above and click <strong>Scan Past Papers &amp; Predict Questions</strong>. You can also ask me anything here—like <em>"Give me answers of all in Grade 8 level"</em>.
+            Welcome to <strong>ExamPulse AI</strong>! Enter your syllabus topics above and click <strong>Search Google &amp; Analyze Past Papers</strong>.
           </div>
         </div>
       `;
@@ -1559,15 +1375,12 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
         window.showToast('Generate predicted questions first!', true);
         return;
       }
-      const promptMsg = `Give me answers of all predicted questions in ${targetGrade} level.`;
-      document.getElementById('chat-input').value = promptMsg;
-      await sendChatMessage(promptMsg);
+      await sendChatMessage(`Give me answers of all predicted questions in ${targetGrade} level.`);
     };
 
     window.handleChatSubmit = async (e) => {
       e.preventDefault();
-      const input = document.getElementById('chat-input');
-      const msg = input.value.trim();
+      const msg = document.getElementById('chat-input').value.trim();
       if (!msg) return;
       await sendChatMessage(msg);
     };
@@ -1586,26 +1399,14 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
           ? window.appState.predictions.map((p, i) => `Q${i + 1} (${p.marks}m, ${p.type}): ${p.question}`).join('\n')
           : 'No predicted questions generated yet.';
 
-        const prompt = `You are ExamPulse AI Tutor.
-Education System: ${window.appState.system}
-Student Grade: ${window.appState.grade}
-Subject: ${window.appState.subject || 'General'}
-Topics: ${window.appState.topics || 'Not specified'}
-
-Current Analyzed Questions:
-${contextPreds}
-
-Student Request: "${msg}"
-
-Respond clearly, accurately, and at the exact grade/complexity level requested by the student. Use numbered headings and bold key terms.`;
-
+        const prompt = `You are ExamPulse AI Tutor.\nSystem: ${window.appState.system} | Grade: ${window.appState.grade} | Subject: ${window.appState.subject}\nQuestions:\n${contextPreds}\n\nStudent Request: "${msg}"`;
         const { text: reply } = await callGemini(prompt);
         window.appState.chatHistory.push({ role: 'ai', text: reply });
         window.appState.latestAnswersText = reply;
         renderChat();
         await persistSessionIfSignedIn();
       } catch (err) {
-        window.appState.chatHistory.push({ role: 'ai', text: 'Sorry, I hit a temporary snag answering that. Please try again.' });
+        window.appState.chatHistory.push({ role: 'ai', text: 'Sorry, I am a little busy right now. Please try asking again in a moment.' });
         renderChat();
       } finally {
         btn.disabled = false;
@@ -1613,116 +1414,60 @@ Respond clearly, accurately, and at the exact grade/complexity level requested b
       }
     }
 
-    // 5. Printable & Downloadable Worksheet
     window.renderWorksheet = () => {
       const container = document.getElementById('worksheet-content');
       const preds = window.appState.predictions;
       const includeKey = document.getElementById('toggle-answer-key').checked;
-
       if (!preds.length) {
         container.innerHTML = `<div class="text-center py-12 text-slate-500 text-sm">No predicted questions yet. Go to <strong>Predictor &amp; Chat</strong> and generate predictions first.</div>`;
         return;
       }
-
       const totalMarks = preds.reduce((sum, p) => sum + (p.marks || 2), 0);
-      let html = `
-        <div class="border-b-2 border-slate-900 pb-4 mb-6">
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <h1 class="text-2xl font-extrabold uppercase tracking-tight text-slate-900">ExamPulse AI — Practice Paper</h1>
-              <p class="text-sm font-semibold text-slate-700 mt-0.5">${window.appState.system} • ${window.appState.grade} • ${window.appState.subject}</p>
-            </div>
-            <div class="text-right text-xs font-bold text-slate-800 border border-slate-900 px-3 py-2 rounded-lg">
-              <div>Total Marks: ${totalMarks}</div>
-              <div>Time: ${Math.max(30, totalMarks * 2)} mins</div>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 text-xs font-semibold text-slate-700">
-            <div>Student Name: __________________________________</div>
-            <div>Date: _______________________ &nbsp; Roll No: ____________</div>
-          </div>
-        </div>
-        <div class="space-y-6">
-      `;
-
+      let html = `<div class="border-b-2 border-slate-900 pb-4 mb-6"><h1 class="text-2xl font-extrabold uppercase text-slate-900">ExamPulse AI — Practice Paper</h1><p class="text-sm font-semibold text-slate-700">${window.appState.system} • ${window.appState.grade} • ${window.appState.subject} | Total Marks: ${totalMarks}</p></div><div class="space-y-6">`;
       preds.forEach((p, i) => {
-        const linesCount = p.type.toLowerCase().includes('mcq') ? 1 : p.marks >= 5 ? 5 : 3;
-        const linesHtml = '<div class="answer-line"></div>'.repeat(linesCount);
-        html += `
-          <div class="page-break-inside-avoid">
-            <div class="flex items-start justify-between gap-3">
-              <p class="text-sm font-bold text-slate-900">Q${i + 1}. ${p.question}</p>
-              <span class="text-xs font-bold text-slate-700 whitespace-nowrap">[${p.marks} marks]</span>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-0.5 mb-2">Topic: ${p.topic} • Type: ${p.type} • ${p.frequencyBadge || 'Core Topic'}${p.yearsCited && p.yearsCited !== 'Not specified' ? ` (${p.yearsCited})` : ''}</p>
-            <div class="space-y-1">${linesHtml}</div>
-          </div>
-        `;
+        const lines = '<div class="answer-line"></div>'.repeat(p.marks >= 5 ? 5 : 3);
+        html += `<div class="page-break-inside-avoid"><p class="text-sm font-bold text-slate-900">Q${i + 1}. ${p.question} [${p.marks} marks]</p>${lines}</div>`;
       });
-
       html += `</div>`;
-
       if (includeKey) {
-        html += `
-          <div class="mt-10 pt-6 border-t-2 border-dashed border-slate-400 page-break-inside-avoid">
-            <h2 class="text-lg font-extrabold text-slate-900 mb-3">Answer Key / Marking Scheme</h2>
-            <div class="space-y-3 text-xs text-slate-800">
-              ${preds.map((p, i) => `<div><strong>Q${i + 1}:</strong> ${p.modelAnswer || 'See AI chat explanations.'}</div>`).join('')}
-            </div>
-          </div>
-        `;
+        html += `<div class="mt-8 pt-4 border-t-2 border-dashed border-slate-400"><h2 class="text-lg font-extrabold mb-2">Answer Key</h2>${preds.map((p, i) => `<p class="text-xs mb-1"><strong>Q${i + 1}:</strong> ${p.modelAnswer}</p>`).join('')}</div>`;
       }
-
       container.innerHTML = html;
     };
 
     window.downloadWorksheet = (format) => {
       const preds = window.appState.predictions;
       if (!preds.length) {
-        window.showToast('Generate predicted questions first to download a worksheet.', true);
+        window.showToast('Generate predicted questions first.', true);
         return;
       }
       const includeKey = document.getElementById('toggle-answer-key').checked;
       const filename = `ExamPulse_${(window.appState.subject || 'Paper').replace(/\s+/g, '_')}_Worksheet`;
       let content = '';
       let mime = 'text/plain';
-      let ext = format;
-
       if (format === 'txt') {
-        content = `EXAMPULSE AI PRACTICE WORKSHEET\n${window.appState.system} | ${window.appState.grade} | ${window.appState.subject}\nStudent Name: ______________________   Date: ____________\n\n`;
-        preds.forEach((p, i) => {
-          content += `Q${i + 1}. ${p.question} [${p.marks} marks] (${p.frequencyBadge || 'Core Topic'})\nTopic: ${p.topic}\nAnswer: ________________________________________\n________________________________________________\n\n`;
-        });
-        if (includeKey) {
-          content += `\n--- ANSWER KEY ---\n`;
-          preds.forEach((p, i) => { content += `Q${i + 1}: ${p.modelAnswer}\n`; });
-        }
+        content = `EXAMPULSE AI WORKSHEET\n\n` + preds.map((p, i) => `Q${i + 1}. ${p.question} [${p.marks} marks]\n`).join('\n');
+        if (includeKey) content += `\n--- ANSWER KEY ---\n` + preds.map((p, i) => `Q${i + 1}: ${p.modelAnswer}\n`).join('');
       } else {
-        const inner = document.getElementById('worksheet-content').innerHTML;
-        content = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${filename}</title><style>body{font-family:Arial,sans-serif;max-width:800px;margin:24px auto;line-height:1.5;color:#111}.answer-line{border-bottom:1px dotted #666;height:26px;width:100%}</style></head><body>${inner}</body></html>`;
+        content = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${filename}</title></head><body>${document.getElementById('worksheet-content').innerHTML}</body></html>`;
         mime = format === 'doc' ? 'application/msword' : 'text/html';
       }
-
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${filename}.${ext}`;
-      document.body.appendChild(a);
+      a.download = `${filename}.${format}`;
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      window.showToast(`Downloaded ${filename}.${ext}`);
+      window.showToast(`Downloaded ${filename}.${format}`);
     };
 
-    // 6. Deep Conceptual Quiz & Topic Awareness Analyzer
     function startQuizTimer() {
       clearInterval(quizTimerInterval);
       quizElapsedSeconds = 0;
       const badge = document.getElementById('quiz-timer-badge');
       badge.classList.remove('hidden');
       badge.classList.add('inline-flex');
-      document.getElementById('quiz-timer-text').textContent = '00:00';
       quizTimerInterval = setInterval(() => {
         quizElapsedSeconds++;
         const m = String(Math.floor(quizElapsedSeconds / 60)).padStart(2, '0');
@@ -1735,18 +1480,15 @@ Respond clearly, accurately, and at the exact grade/complexity level requested b
       const { system, grade, subject, topics } = getSetupValues();
       const targetTopics = overrideTopics || topics || window.appState.topics;
       const targetSubject = subject || window.appState.subject;
-
       if (!targetTopics || !targetSubject) {
-        window.showToast('Please enter Subject and Syllabus Topics in the Predictor tab first.', true);
+        window.showToast('Please enter Subject and Syllabus Topics first.', true);
         window.switchTab('predictor');
         return;
       }
-
       document.getElementById('quiz-empty').classList.add('hidden');
       document.getElementById('quiz-active').classList.add('hidden');
       document.getElementById('quiz-results').classList.add('hidden');
       document.getElementById('quiz-loader').classList.remove('hidden');
-
       try {
         const schema = {
           type: 'ARRAY',
@@ -1754,7 +1496,7 @@ Respond clearly, accurately, and at the exact grade/complexity level requested b
             type: 'OBJECT',
             properties: {
               id: { type: 'INTEGER' },
-              type: { type: 'STRING' }, // 'MCQ' | 'Short' | 'Long'
+              type: { type: 'STRING' },
               topic: { type: 'STRING' },
               question: { type: 'STRING' },
               options: { type: 'ARRAY', items: { type: 'STRING' } },
@@ -1765,24 +1507,16 @@ Respond clearly, accurately, and at the exact grade/complexity level requested b
             required: ['id', 'type', 'topic', 'question', 'marks', 'rubric']
           }
         };
-
-        const prompt = `Create a brand-new conceptual quiz (NOT copied from predicted questions) for:
-System: ${system} | Grade: ${grade} | Subject: ${targetSubject}
-Topics: ${targetTopics}
-
-Include exactly 5 questions:
-- 3 Conceptual MCQs (type: "MCQ", with 4 options and correctOptionIndex 0-3, marks: 1)
-- 1 Short Answer question (type: "Short", options: [], marks: 3)
-- 1 Full/Long Structured question (type: "Long", options: [], marks: 5)
-Keep rubric clear and concise.`;
-
-        const { text: raw } = await callGemini(prompt, { jsonSchema: schema });
+        const { text: raw } = await callGemini(
+          `Create 5 conceptual quiz questions (3 MCQ, 1 Short, 1 Long) for ${system} ${grade} ${targetSubject} topics: ${targetTopics}.`,
+          { jsonSchema: schema }
+        );
         window.appState.quizQuestions = JSON.parse(raw);
         renderActiveQuiz();
         startQuizTimer();
         document.getElementById('quiz-active').classList.remove('hidden');
       } catch (err) {
-        window.showToast('Failed to generate quiz. Please try again.', true);
+        window.showToast('Could not generate the quiz right now. Please try again.', true);
         document.getElementById('quiz-empty').classList.remove('hidden');
       } finally {
         document.getElementById('quiz-loader').classList.add('hidden');
@@ -1794,55 +1528,26 @@ Keep rubric clear and concise.`;
       container.innerHTML = '';
       window.appState.quizQuestions.forEach((q, idx) => {
         const card = document.createElement('div');
-        card.className = 'bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3';
-        let inputHtml = '';
-
-        if (q.type === 'MCQ' && Array.isArray(q.options) && q.options.length) {
-          inputHtml = `<div class="space-y-2">` + q.options.map((opt, oi) => `
-            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm">
-              <input type="radio" name="quiz_q_${idx}" value="${oi}" class="w-4 h-4 accent-indigo-600" />
-              <span>${opt}</span>
-            </label>
-          `).join('') + `</div>`;
-        } else {
-          const rows = q.type === 'Long' ? 4 : 2;
-          inputHtml = `<textarea id="quiz_text_${idx}" rows="${rows}" placeholder="Write your answer clearly..." class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>`;
-        }
-
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${q.type}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">${q.topic}</span>
-            </div>
-            <span class="text-xs font-bold text-slate-500">${q.marks} mark${q.marks > 1 ? 's' : ''}</span>
-          </div>
-          <p class="text-sm sm:text-base font-bold text-slate-900">Q${idx + 1}. ${q.question}</p>
-          ${inputHtml}
-        `;
+        card.className = 'bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3';
+        const inputHtml = (q.type === 'MCQ' && Array.isArray(q.options) && q.options.length)
+          ? q.options.map((opt, oi) => `<label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer text-sm"><input type="radio" name="quiz_q_${idx}" value="${oi}" class="w-4 h-4 accent-indigo-600" /><span>${opt}</span></label>`).join('')
+          : `<textarea id="quiz_text_${idx}" rows="${q.type === 'Long' ? 4 : 2}" placeholder="Write your answer..." class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm"></textarea>`;
+        card.innerHTML = `<div class="flex justify-between text-xs font-bold"><span>${q.type} • ${q.topic}</span><span>${q.marks} marks</span></div><p class="font-bold">Q${idx + 1}. ${q.question}</p><div class="space-y-2">${inputHtml}</div>`;
         container.appendChild(card);
       });
     }
 
     window.submitQuizForGrading = async () => {
       clearInterval(quizTimerInterval);
-      const totalTime = quizElapsedSeconds;
       const questions = window.appState.quizQuestions;
       if (!questions.length) return;
-
       const btn = document.getElementById('btn-submit-quiz');
       btn.disabled = true;
-      btn.textContent = 'AI Grading in Progress...';
-
-      const answers = questions.map((q, idx) => {
-        if (q.type === 'MCQ') {
-          const chosen = document.querySelector(`input[name="quiz_q_${idx}"]:checked`);
-          return chosen ? parseInt(chosen.value, 10) : -1;
-        }
-        return (document.getElementById(`quiz_text_${idx}`)?.value || '').trim();
-      });
-
+      btn.textContent = 'Grading...';
       try {
+        const answers = questions.map((q, idx) => q.type === 'MCQ'
+          ? (document.querySelector(`input[name="quiz_q_${idx}"]:checked`)?.value ?? -1)
+          : (document.getElementById(`quiz_text_${idx}`)?.value || '').trim());
         const schema = {
           type: 'OBJECT',
           properties: {
@@ -1860,64 +1565,33 @@ Keep rubric clear and concise.`;
                 required: ['index', 'topic', 'earnedMarks', 'maxMarks', 'feedback']
               }
             },
-            recommendations: {
-              type: 'ARRAY',
-              items: { type: 'STRING' }
-            }
+            recommendations: { type: 'ARRAY', items: { type: 'STRING' } }
           },
           required: ['questionFeedback', 'recommendations']
         };
-
-        const summaryForAI = questions.map((q, i) => ({
-          index: i,
-          type: q.type,
-          topic: q.topic,
-          question: q.question,
-          marks: q.marks,
-          rubric: q.rubric,
-          correctOptionIndex: q.correctOptionIndex,
-          studentAnswer: q.type === 'MCQ' ? (answers[i] === -1 ? 'Unanswered' : q.options[answers[i]]) : answers[i],
-          isMcqExactMatch: q.type === 'MCQ' ? answers[i] === q.correctOptionIndex : null
-        }));
-
-        const prompt = `Grade this student quiz fairly and strictly according to the rubrics.
-For MCQs, give full marks if isMcqExactMatch is true, otherwise 0.
-For Short and Long answers, award partial marks fairly based on conceptual accuracy.
-Provide concise, helpful feedback for each question and 3 actionable study recommendations targeting weak topics.
-
-Quiz Data: ${JSON.stringify(summaryForAI)}`;
-
-        const { text: raw } = await callGemini(prompt, { jsonSchema: schema });
+        const { text: raw } = await callGemini(`Grade this quiz: ${JSON.stringify({ questions, answers })}`, { jsonSchema: schema });
         const graded = JSON.parse(raw);
-
         const totalEarned = graded.questionFeedback.reduce((s, f) => s + (f.earnedMarks || 0), 0);
         const totalMax = graded.questionFeedback.reduce((s, f) => s + (f.maxMarks || 1), 0);
-
         const topicMap = {};
         graded.questionFeedback.forEach(f => {
           if (!topicMap[f.topic]) topicMap[f.topic] = { earned: 0, max: 0 };
           topicMap[f.topic].earned += f.earnedMarks || 0;
           topicMap[f.topic].max += f.maxMarks || 1;
         });
-
-        const resultObj = {
-          totalEarned,
-          totalMax,
+        const resObj = {
+          totalEarned, totalMax,
           accuracy: Math.round((totalEarned / Math.max(1, totalMax)) * 100),
-          totalTime,
-          avgTime: Math.round(totalTime / Math.max(1, questions.length)),
-          topicMap,
-          questionFeedback: graded.questionFeedback,
-          recommendations: graded.recommendations
+          totalTime: quizElapsedSeconds,
+          avgTime: Math.round(quizElapsedSeconds / Math.max(1, questions.length)),
+          topicMap, questionFeedback: graded.questionFeedback, recommendations: graded.recommendations
         };
-
-        window.appState.quizResult = resultObj;
+        window.appState.quizResult = resObj;
         document.getElementById('quiz-active').classList.add('hidden');
-        renderQuizResults(resultObj);
+        renderQuizResults(resObj);
         await persistSessionIfSignedIn();
-        window.showToast('Quiz graded & topic awareness analyzed!');
       } catch (err) {
-        window.showToast('Grading failed. Please try submitting again.', true);
+        window.showToast('Could not grade the quiz right now. Please try again.', true);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Submit Quiz & Analyze Topic Awareness';
@@ -1928,61 +1602,29 @@ Quiz Data: ${JSON.stringify(summaryForAI)}`;
       document.getElementById('quiz-results').classList.remove('hidden');
       document.getElementById('res-accuracy').textContent = `${res.accuracy}%`;
       document.getElementById('res-score-sub').textContent = `${res.totalEarned} / ${res.totalMax} marks`;
-
       const m = String(Math.floor(res.totalTime / 60)).padStart(2, '0');
       const s = String(res.totalTime % 60).padStart(2, '0');
       document.getElementById('res-total-time').textContent = `${m}:${s}`;
       document.getElementById('res-avg-speed').textContent = `Avg ${res.avgTime}s / question`;
-
       const bars = document.getElementById('res-topic-bars');
       bars.innerHTML = '';
       let weakTopics = [];
-
       Object.entries(res.topicMap).forEach(([topic, data]) => {
         const pct = Math.round((data.earned / Math.max(1, data.max)) * 100);
         if (pct < 70) weakTopics.push(topic);
-        const color = pct >= 75 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500';
-        bars.innerHTML += `
-          <div>
-            <div class="flex items-center justify-between text-xs font-bold mb-1">
-              <span class="text-slate-800">${topic}</span>
-              <span class="${pct < 70 ? 'text-rose-600' : 'text-emerald-700'}">${pct}% Awareness</span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full ${color} rounded-full transition-all duration-500" style="width:${pct}%"></div>
-            </div>
-          </div>
-        `;
+        bars.innerHTML += `<div><div class="flex justify-between text-xs font-bold mb-1"><span>${topic}</span><span>${pct}%</span></div><div class="w-full h-2.5 bg-slate-100 rounded-full"><div class="h-full bg-indigo-500 rounded-full" style="width:${pct}%"></div></div></div>`;
       });
-
       document.getElementById('res-weak-count').textContent = weakTopics.length;
       window.appState.lastWeakTopics = weakTopics;
-
-      const recList = document.getElementById('res-recommendations');
-      recList.innerHTML = res.recommendations.map(r => `<li class="flex items-start gap-2"><span>•</span><span>${r}</span></li>`).join('');
-
-      const qf = document.getElementById('res-question-feedback');
-      qf.innerHTML = res.questionFeedback.map(f => `
-        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-1">
-          <div class="flex items-center justify-between text-xs font-bold">
-            <span class="text-slate-900">Q${f.index + 1} • ${f.topic}</span>
-            <span class="${f.earnedMarks === f.maxMarks ? 'text-emerald-700' : 'text-amber-700'}">${f.earnedMarks} / ${f.maxMarks} marks</span>
-          </div>
-          <p class="text-xs text-slate-600">${f.feedback}</p>
-        </div>
-      `).join('');
+      document.getElementById('res-recommendations').innerHTML = res.recommendations.map(r => `<li>• ${r}</li>`).join('');
+      document.getElementById('res-question-feedback').innerHTML = res.questionFeedback.map(f => `<div class="p-3 rounded-xl border bg-slate-50 text-xs"><strong>Q${f.index + 1} (${f.earnedMarks}/${f.maxMarks}):</strong> ${f.feedback}</div>`).join('');
     }
 
     window.requizWeakTopics = () => {
       const weak = window.appState.lastWeakTopics || [];
-      if (!weak.length) {
-        window.generateTopicQuiz();
-      } else {
-        window.generateTopicQuiz(weak.join(', '));
-      }
+      window.generateTopicQuiz(weak.length ? weak.join(', ') : null);
     };
 
-    // Boot UI cleanly on load
     window.addEventListener('DOMContentLoaded', () => {
       window.switchTab('predictor');
       updateAuthUI();
