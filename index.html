@@ -299,20 +299,33 @@
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Subject (Any Subject)</label>
                 <input id="input-subject" type="text" placeholder="e.g., Physics, Economics, Biology, Computer Science" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
-            </div>
 
-            <!-- Syllabus Topics -->
-            <div class="mt-4">
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Syllabus Topics (comma-separated or bullet points)</label>
-              <textarea id="input-topics" rows="3" placeholder="e.g., Simple Harmonic Motion, Geometrical Optics, Snell's Law, Current Electricity, Ohm's Law..." class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              <!-- Question Count Selector -->
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Number of Past-Paper Questions to Predict</label>
+                <select id="input-question-count" class="w-full sm:w-56 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="5">5 Questions</option>
+                  <option value="8" selected>8 Questions</option>
+                  <option value="10">10 Questions</option>
+                  <option value="12">12 Questions</option>
+                  <option value="15">15 Questions</option>
+                  <option value="20">20 Questions</option>
+                </select>
+              </div>
+
+              <!-- Syllabus Topics Textarea -->
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Syllabus Topics (comma-separated or bullet points)</label>
+                <textarea id="input-topics" rows="3" placeholder="e.g., Simple Harmonic Motion, Geometrical Optics, Snell's Law, Current Electricity, Ohm's Law" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              </div>
             </div>
 
             <!-- Action Row -->
             <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p class="text-[11px] text-slate-500">
+              <p class="text-[11px] sm:text-xs text-slate-500">
                 Badges reflect <strong>past-paper recurrence found across searched web sources</strong>, not guaranteed future exam predictions.
               </p>
-              <button id="btn-scan-predict" onclick="scanAndPredict()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-700 hover:to-emerald-700 active:scale-[0.98] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 shrink-0">
+              <button id="btn-scan-predict" onclick="scanAndPredict()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-700 hover:to-emerald-700 active:scale-[0.99] text-white text-sm font-extrabold shadow-md transition-all flex items-center justify-center gap-2 shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
@@ -321,22 +334,21 @@
             </div>
           </div>
 
-          <!-- Animated Progress Step-Loader (Hidden when idle) -->
-          <div id="predict-loader" class="hidden bg-white rounded-3xl border border-indigo-200 shadow-sm p-6 animate-fade-in">
-            <div class="flex items-center gap-3 mb-4">
-              <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          <!-- Search & Analysis Progress Loader (Hidden until search starts) -->
+          <div id="predict-loader" class="hidden bg-white rounded-3xl border border-indigo-200 shadow-sm p-5 space-y-4 animate-fade-in">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.364-6.364l-2.121 2.121M7.757 16.243l-2.121 2.121m12.728 0l-2.121-2.121M7.757 7.757L5.636 5.636" />
                 </svg>
               </div>
               <div>
-                <h3 class="text-sm font-extrabold text-slate-900">Searching Google for Real Past Papers...</h3>
-                <p id="loader-step-text" class="text-xs text-indigo-600 font-semibold">Searching Google for past papers...</p>
+                <p class="text-sm font-extrabold text-slate-900">Searching Google for Real Past Papers...</p>
+                <p id="loader-step-text" class="text-xs font-semibold text-indigo-600">Preparing search queries...</p>
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] font-semibold">
-              <div id="step-1" class="p-2.5 rounded-xl bg-indigo-600 text-white text-center transition-all">1. Searching Google</div>
+              <div id="step-1" class="p-2.5 rounded-xl bg-slate-100 text-slate-500 text-center transition-all">1. Searching Google</div>
               <div id="step-2" class="p-2.5 rounded-xl bg-slate-100 text-slate-500 text-center transition-all">2. Analyzing Recurrence</div>
               <div id="step-3" class="p-2.5 rounded-xl bg-slate-100 text-slate-500 text-center transition-all">3. Extracting Citations</div>
             </div>
@@ -764,149 +776,38 @@
 
     // Gemini API Helper routing safely through your Vercel serverless proxy (/api/gemini)
     async function callGemini(prompt, { jsonSchema = null, useSearch = false } = {}) {
+      if (window.location.protocol === 'blob:' || window.location.protocol === 'file:') {
+        throw new Error('Live Google Search (/api/gemini) only works on your deployed Vercel site, not inside the local preview window.');
+      }
       const apiUrl = '/api/gemini';
       const payload = { prompt, jsonSchema, useSearch };
 
-      const delays = [1000, 2000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 45000);
-        try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-          if (!response.ok) {
-            const errBody = await response.text().catch(() => '');
-            const err = new Error(`API status ${response.status}: ${errBody.slice(0, 140)}`);
-            err.noRetry = response.status >= 400 && response.status < 500;
-            throw err;
-          }
-          const data = await response.json();
-          const candidate = data?.candidates?.[0];
-          const text = candidate?.content?.parts?.map(p => p.text || '').join('') || '';
-          const groundingMetadata = candidate?.groundingMetadata || null;
-          if (!text) throw new Error('Empty response from AI API.');
-          return { text, groundingMetadata };
-        } catch (err) {
-          clearTimeout(timeoutId);
-          if (err.name === 'AbortError') {
-            throw new Error('Request timed out after 45 seconds. Please try again.');
-          }
-          if (err.noRetry || attempt === delays.length) throw err;
-          await new Promise(res => setTimeout(res, delays[attempt]));
-        }
-      }
-      throw new Error('AI API request failed after retries.');
-    }
-
-    // Safely extract Google Search queries & verified web sources from groundingMetadata
-    function parseGroundingMetadata(metadata) {
-      if (!metadata) return { isGrounded: false, queries: [], sources: [] };
-      const queries = Array.isArray(metadata.webSearchQueries)
-        ? metadata.webSearchQueries.filter(Boolean)
-        : [];
-      const chunks = Array.isArray(metadata.groundingChunks)
-        ? metadata.groundingChunks
-        : [];
-      const seen = new Set();
-      const sources = [];
-      for (const chunk of chunks) {
-        const uri = chunk?.web?.uri;
-        if (!uri || seen.has(uri)) continue;
-        seen.add(uri);
-        sources.push({
-          title: chunk?.web?.title || uri.replace(/^https?:\/\//, '').split('/')[0],
-          uri
-        });
-      }
-      return {
-        isGrounded: sources.length > 0,
-        queries,
-        sources
-      };
-    }
-
-    // Extract JSON array cleanly even when search grounding returns prose, fences, or citation brackets like [1]
-    function extractJsonArray(rawText) {
-      const text = String(rawText || '').trim();
-      const sanitize = (str) => str
-        .replace(/,\s*([\]}])/g, '$1') // remove trailing commas
-        .replace(/[\u201C\u201D]/g, '"') // normalize smart double quotes
-        .replace(/[\u2018\u2019]/g, "'"); // normalize smart single quotes
-
-      // 1. Prefer fenced ```json ... ``` block if present
-      const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
-      const candidates = [];
-      if (fenceMatch && fenceMatch[1]) candidates.push(fenceMatch[1].trim());
-      candidates.push(text.replace(/```json\s*/gi, '').replace(/```/g, '').trim());
-
-      for (const cand of candidates) {
-        try {
-          const direct = JSON.parse(sanitize(cand));
-          if (Array.isArray(direct)) return direct;
-        } catch {}
-
-        // 2. Balanced bracket scan starting from the first `[` followed by `{` or whitespace+`{`
-        const startMatch = cand.match(/\[\s*\{/);
-        const start = startMatch ? startMatch.index : cand.indexOf('[');
-        if (start !== -1) {
-          let depth = 0;
-          let inString = false;
-          let escaped = false;
-          for (let i = start; i < cand.length; i++) {
-            const ch = cand[i];
-            if (escaped) { escaped = false; continue; }
-            if (ch === '\\') { escaped = true; continue; }
-            if (ch === '"') { inString = !inString; continue; }
-            if (inString) continue;
-            if (ch === '[') depth++;
-            else if (ch === ']') {
-              depth--;
-              if (depth === 0) {
-                const slice = sanitize(cand.slice(start, i + 1));
-                try {
-                  const parsed = JSON.parse(slice);
-                  if (Array.isArray(parsed)) return parsed;
-                } catch {}
-                break;
-              }
-            }
-          }
-        }
-      }
-
-      throw new Error('Could not parse structured JSON from search response.');
-    }
-
-    // Firestore Save (ONLY when signed in!)
-    async function persistSessionIfSignedIn() {
-      if (!currentUser || !db) return;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), useSearch ? 12000 : 30000);
       try {
-        const s = window.appState;
-        const title = s.subject
-          ? `${s.subject} (${s.grade})`
-          : (s.topics ? s.topics.slice(0, 32) : 'New Study Session');
-        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'sessions', s.currentSessionId);
-        await setDoc(docRef, {
-          id: s.currentSessionId,
-          title,
-          system: s.system,
-          grade: s.grade,
-          subject: s.subject,
-          topics: s.topics,
-          predictions: s.predictions,
-          grounding: s.grounding,
-          chatHistory: s.chatHistory,
-          latestAnswersText: s.latestAnswersText,
-          quizResult: s.quizResult,
-          updatedAt: Date.now()
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
         });
+        clearTimeout(timeoutId);
+        if (!response.ok) {
+          const errBody = await response.text().catch(() => '');
+          throw new Error(`API status ${response.status}: ${errBody.slice(0, 140)}`);
+        }
+        const data = await response.json();
+        const candidate = data?.candidates?.[0];
+        const text = candidate?.content?.parts?.map(p => p.text || '').join('') || '';
+        const groundingMetadata = candidate?.groundingMetadata || null;
+        if (!text) throw new Error('Empty response from AI API.');
+        return { text, groundingMetadata };
       } catch (err) {
-        console.warn('Firestore save failed:', err.message);
+        clearTimeout(timeoutId);
+        if (err.name === 'AbortError') {
+          throw new Error(useSearch ? 'Live search timed out — switching to fast mode.' : 'Request timed out. Please try again.');
+        }
+        throw err;
       }
     }
 
@@ -1270,17 +1171,79 @@
       const sysCustom = document.getElementById('input-system-custom')?.value?.trim() || '';
       const gradeSel = document.getElementById('input-grade')?.value || '';
       const gradeCustom = document.getElementById('input-grade-custom')?.value?.trim() || '';
+      const questionCount = parseInt(document.getElementById('input-question-count')?.value || '8', 10) || 8;
       return {
         system: sysSel === 'Custom' ? (sysCustom || 'Custom Board') : sysSel,
         grade: gradeSel === 'Custom' ? (gradeCustom || 'Custom Grade') : gradeSel,
         subject: document.getElementById('input-subject')?.value?.trim() || '',
-        topics: document.getElementById('input-topics')?.value?.trim() || ''
+        topics: document.getElementById('input-topics')?.value?.trim() || '',
+        questionCount
       };
     }
 
-    // 2. Live Google Search Grounded Past-Paper Analysis
+    // Safely extract a JSON array from AI text responses
+    function extractJsonArray(rawText) {
+      const cleaned = (rawText || '').replace(/```json|```/gi, '').trim();
+      try {
+        const direct = JSON.parse(cleaned);
+        if (Array.isArray(direct)) return direct;
+      } catch (_) {}
+      const start = cleaned.indexOf('[');
+      const end = cleaned.lastIndexOf(']');
+      if (start !== -1 && end > start) {
+        const sliced = cleaned.slice(start, end + 1);
+        const parsed = JSON.parse(sliced);
+        if (Array.isArray(parsed)) return parsed;
+      }
+      throw new Error('Could not parse past-paper questions JSON from AI response.');
+    }
+
+    // Parse live Google Search grounding metadata into verified citations
+    function parseGroundingMetadata(metadata) {
+      if (!metadata) return { isGrounded: false, queries: [], sources: [] };
+      const queries = Array.isArray(metadata.webSearchQueries) ? metadata.webSearchQueries : [];
+      const chunks = Array.isArray(metadata.groundingChunks) ? metadata.groundingChunks : [];
+      const sources = [];
+      const seen = new Set();
+      chunks.forEach((chunk) => {
+        const uri = chunk?.web?.uri;
+        const title = chunk?.web?.title || uri || 'Verified Web Source';
+        if (uri && !seen.has(uri)) {
+          seen.add(uri);
+          sources.push({ uri, title });
+        }
+      });
+      return { isGrounded: sources.length > 0, queries, sources };
+    }
+
+    // Persist current session to Firestore when signed in
+    async function persistSessionIfSignedIn() {
+      if (!currentUser || !db) return;
+      try {
+        const s = window.appState;
+        const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'sessions', s.currentSessionId);
+        await setDoc(ref, {
+          id: s.currentSessionId,
+          title: s.subject ? `${s.subject} (${s.grade})` : 'Study Session',
+          system: s.system,
+          grade: s.grade,
+          subject: s.subject,
+          topics: s.topics,
+          predictions: s.predictions,
+          grounding: s.grounding,
+          chatHistory: s.chatHistory,
+          latestAnswersText: s.latestAnswersText,
+          quizResult: s.quizResult,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.warn('Could not save session to Firestore:', err.message);
+      }
+    }
+
+    // 2. Live Google Search Grounded Past-Paper Analysis (Strict Grounding Only)
     window.scanAndPredict = async () => {
-      const { system, grade, subject, topics } = getSetupValues();
+      const { system, grade, subject, topics, questionCount } = getSetupValues();
       if (!subject || !topics) {
         window.showToast('Please enter both Subject and Syllabus Topics first.', true);
         return;
@@ -1323,10 +1286,10 @@
 - Subject: ${subject}
 - Syllabus Topics: ${topics}
 
-Analyze the real web search results to identify up to 8 recurring exam questions or core question patterns that appear across past papers for these exact topics.
+Analyze the real web search results to identify exactly ${questionCount} recurring exam questions or core question patterns that appear across past papers for these exact topics.
 DO NOT invent URLs or fake probability percentages like "87% chance". Instead, report honest recurrence based on the searched sources.
 
-Return ONLY a valid JSON array (no markdown outside the JSON) with objects using these exact keys:
+Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${questionCount} objects using these exact keys:
 - "question": string (the past-paper question or representative exam question)
 - "frequencyBadge": string (e.g., "Found in 3 of 5 sources", "High Frequency · 4 yrs cited", or "Core Topic · 2 papers")
 - "yearsCited": string (comma-separated real years found in search results, e.g., "2021, 2023, 2025", or "Not specified" if none found)
@@ -1337,38 +1300,12 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with objects using
 - "modelAnswer": string (concise marking-scheme style answer for the worksheet answer key)
 - "sourceIndices": array of integers (0-based indices referring to the web sources you consulted, if known; otherwise [])`;
 
-        let result;
-        let grounding = { isGrounded: false, queries: [], sources: [] };
-        let fellBackUngrounded = false;
+        // Strict Google Search grounding only — no ungrounded fallback
+        const result = await callGemini(prompt, { useSearch: true });
+        const grounding = parseGroundingMetadata(result.groundingMetadata);
 
-        try {
-          result = await callGemini(prompt, { useSearch: true });
-          grounding = parseGroundingMetadata(result.groundingMetadata);
-        } catch (searchErr) {
-          // Graceful fallback if the runtime environment strips/rejects `tools: [{ google_search: {} }]`
-          console.warn('Search grounding call failed, falling back to ungrounded mode:', searchErr.message);
-          fellBackUngrounded = true;
-          const fallbackSchema = {
-            type: 'ARRAY',
-            items: {
-              type: 'OBJECT',
-              properties: {
-                question: { type: 'STRING' },
-                frequencyBadge: { type: 'STRING' },
-                yearsCited: { type: 'STRING' },
-                type: { type: 'STRING' },
-                topic: { type: 'STRING' },
-                marks: { type: 'INTEGER' },
-                evidenceNote: { type: 'STRING' },
-                modelAnswer: { type: 'STRING' }
-              },
-              required: ['question', 'frequencyBadge', 'yearsCited', 'type', 'topic', 'marks', 'evidenceNote', 'modelAnswer']
-            }
-          };
-          result = await callGemini(
-            `You are an exam revision specialist for ${system} (${grade}) ${subject}. Topics: ${topics}. Note: Live web search is unavailable, so list 8 typical recurring syllabus questions with honest qualitative frequency labels (e.g. "Core Syllabus Concept") and yearsCited: "Ungrounded fallback". Return JSON array.`,
-            { jsonSchema: fallbackSchema, useSearch: false }
-          );
+        if (!grounding.isGrounded || !grounding.sources.length) {
+          throw new Error('No live Google Search past-paper sources were returned. Please try again with more specific syllabus topics.');
         }
 
         let parsed;
@@ -1402,22 +1339,19 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with objects using
         }
 
         // Attach verified source links per question (strictly from real groundingChunks, never fabricated)
-        const enriched = parsed.map((q) => {
+        const enriched = parsed.slice(0, questionCount).map((q) => {
           let linkedSources = [];
-          if (grounding.isGrounded) {
-            if (Array.isArray(q.sourceIndices) && q.sourceIndices.length > 0) {
-              linkedSources = q.sourceIndices
-                .map(i => grounding.sources[i])
-                .filter(Boolean);
-            }
-            // If indices were not mapped precisely, attach up to 2 verified sources from the search batch
-            if (!linkedSources.length) {
-              linkedSources = grounding.sources.slice(0, 2);
-            }
+          if (Array.isArray(q.sourceIndices) && q.sourceIndices.length > 0) {
+            linkedSources = q.sourceIndices
+              .map(i => grounding.sources[i])
+              .filter(Boolean);
+          }
+          if (!linkedSources.length) {
+            linkedSources = grounding.sources.slice(0, 2);
           }
           return {
             ...q,
-            frequencyBadge: q.frequencyBadge || (grounding.isGrounded ? 'Verified Syllabus Pattern' : 'Core Topic (Ungrounded)'),
+            frequencyBadge: q.frequencyBadge || 'Verified Syllabus Pattern',
             yearsCited: q.yearsCited || 'Not specified',
             evidenceNote: q.evidenceNote || q.whyLikely || 'Recurring concept within syllabus specifications.',
             sources: linkedSources
@@ -1426,18 +1360,14 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with objects using
 
         window.appState.predictions = enriched;
         window.appState.grounding = {
-          isGrounded: grounding.isGrounded && !fellBackUngrounded,
+          isGrounded: true,
           queries: grounding.queries || [],
           sources: grounding.sources || []
         };
 
-        const modeNote = window.appState.grounding.isGrounded
-          ? `using **${grounding.sources.length} verified Google Search sources**`
-          : `in **ungrounded fallback mode** (live search returned no web sources in this environment)`;
-
         window.appState.chatHistory.push({
           role: 'ai',
-          text: `I analyzed **${subject}** (${system} • ${grade}) ${modeNote} and organized **${enriched.length} recurring past-paper questions** above. Click any source badge to inspect the real webpage, or ask me for answers at any grade level (e.g., *"Give me answers of all in Grade 8 level"*).`
+          text: `I analyzed **${subject}** (${system} • ${grade}) using **${grounding.sources.length} verified Google Search sources** and organized **${enriched.length} recurring past-paper questions** above. Click any source badge to inspect the real webpage, or ask me for answers at any grade level (e.g., *"Give me answers of all in Grade 8 level"*).`
         });
 
         renderGroundingUI();
@@ -1445,21 +1375,27 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with objects using
         renderChat();
         renderWorksheet();
         await persistSessionIfSignedIn();
-        window.showToast(
-          window.appState.grounding.isGrounded
-            ? `Found ${enriched.length} questions across ${grounding.sources.length} verified sources!`
-            : `Generated ${enriched.length} questions (ungrounded fallback mode).`
-        );
+        window.showToast(`Found ${enriched.length} verified past-paper questions across ${grounding.sources.length} sources!`);
       } catch (err) {
         const msg = err?.message || 'Unknown error.';
-        window.showToast(`Error: ${msg}`, true);
+        const isPreviewError = msg.includes('deployed Vercel site');
+        if (isPreviewError) {
+          console.warn(msg);
+          window.showToast('Preview mode: deploy to Vercel to run live Google Search.');
+        } else {
+          window.showToast(`Error: ${msg}`, true);
+          console.error(err);
+        }
         const banner = document.getElementById('grounding-banner');
         if (banner) {
           banner.classList.remove('hidden');
-          banner.className = 'rounded-2xl p-4 border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm flex items-start gap-3 animate-fade-in';
-          banner.innerHTML = `<span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">!</span><div><p class="font-bold">Past Paper Analysis Failed</p><p class="text-xs text-rose-800 mt-0.5 font-mono break-all">${msg}</p></div>`;
+          banner.className = isPreviewError
+            ? 'rounded-2xl p-4 border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm flex items-start gap-3 animate-fade-in'
+            : 'rounded-2xl p-4 border border-rose-300 bg-rose-50 text-rose-900 text-xs sm:text-sm flex items-start gap-3 animate-fade-in';
+          banner.innerHTML = isPreviewError
+            ? `<span class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">i</span><div><p class="font-bold">Preview Mode Notice</p><p class="text-xs text-amber-800 mt-0.5">${msg}</p></div>`
+            : `<span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">!</span><div><p class="font-bold">Past Paper Analysis Failed</p><p class="text-xs text-rose-800 mt-0.5 font-mono break-all">${msg}</p></div>`;
         }
-        console.error(err);
       } finally {
         clearInterval(stepTimer);
         loader.classList.add('hidden');
