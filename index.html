@@ -169,8 +169,32 @@
     <main class="flex-1 overflow-y-auto thin-scroll p-4 sm:p-6">
       <div class="max-w-6xl mx-auto space-y-5">
 
-        <!-- Hero Section -->
-        <section id="home-hero" class="no-print bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-lg relative overflow-hidden">
+        <!-- Top Folder Navigation (1: Overview / Stop Guessing, 2: Certificate & Badge, Center: Main App) -->
+        <div class="no-print bg-white/80 backdrop-blur rounded-2xl p-1.5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-center gap-1.5">
+          <button type="button" data-folder="overview" onclick="switchTopFolder('overview')" class="folder-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+            </svg>
+            <span>Stop Guessing</span>
+          </button>
+
+          <button type="button" data-folder="app" onclick="switchTopFolder('app')" class="folder-btn px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-2 bg-slate-900 text-white shadow-sm">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span>Main App</span>
+          </button>
+
+          <button type="button" data-folder="certificate" onclick="switchTopFolder('certificate')" class="folder-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            <span>Certificate &amp; Badge</span>
+          </button>
+        </div>
+
+        <!-- Folder 1: Hero Section (Stop Guessing Board) -->
+        <section id="home-hero" class="no-print hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-lg relative overflow-hidden animate-fade-in">
           <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div class="space-y-3 max-w-2xl">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
@@ -184,10 +208,10 @@
                 Enter your board, grade, subject, and syllabus topics. ExamPulse AI searches real past paper archives, highlights recurring question types with source citations, builds printable worksheets, and tests your understanding with conceptual quizzes.
               </p>
               <div class="flex flex-wrap items-center gap-2.5 pt-1">
-                <button onclick="document.getElementById('input-subject').scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('input-subject').focus();" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition-colors shadow-sm">
+                <button onclick="switchTopFolder('app'); setTimeout(() => { document.getElementById('input-subject').scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('input-subject').focus(); }, 80);" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition-colors shadow-sm">
                   Start Analyzing Syllabus →
                 </button>
-                <button onclick="switchTab('quiz')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs sm:text-sm font-bold transition-colors">
+                <button onclick="switchTopFolder('app'); switchTab('quiz');" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs sm:text-sm font-bold transition-colors">
                   Try Conceptual Quiz
                 </button>
               </div>
@@ -213,8 +237,8 @@
           </div>
         </section>
 
-        <!-- Certificate of Excellence Showcase -->
-        <section id="certificate-section" class="no-print bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col md:flex-row items-center gap-6">
+        <!-- Folder 2: Certificate of Excellence Showcase -->
+        <section id="certificate-section" class="no-print hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col md:flex-row items-center gap-6 animate-fade-in">
           <div class="w-full md:w-72 shrink-0 rounded-2xl overflow-hidden border border-slate-200 shadow-md">
             <img src="certificate.png" onerror="this.src='https://placehold.co/600x420/0f172a/fbbf24?text=Certificate+of+Excellence'" alt="Certificate of Excellence - Exam Plus AI" class="w-full h-auto object-cover" />
           </div>
@@ -230,6 +254,8 @@
           </div>
         </section>
 
+        <!-- Center / Default: Main App Workspace Wrapper -->
+        <div id="main-app-folder" class="space-y-5 animate-fade-in">
         <!-- Primary App Navigation Tabs -->
         <nav class="no-print bg-white rounded-2xl p-1.5 border border-slate-200 shadow-sm flex flex-wrap gap-1.5">
           <button data-tab="predictor" onclick="switchTab('predictor')" class="tab-btn flex-1 min-w-[155px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 bg-slate-900 text-white shadow-sm">
@@ -494,6 +520,7 @@
             </div>
           </div>
         </section>
+        </div>
 
       </div>
     </main>
@@ -1062,6 +1089,23 @@
       });
 
       if (tabName === 'worksheet') renderWorksheet();
+    };
+
+    window.switchTopFolder = (folder) => {
+      const hero = document.getElementById('home-hero');
+      const cert = document.getElementById('certificate-section');
+      const appFolder = document.getElementById('main-app-folder');
+
+      hero.classList.toggle('hidden', folder !== 'overview');
+      cert.classList.toggle('hidden', folder !== 'certificate');
+      appFolder.classList.toggle('hidden', folder !== 'app');
+
+      document.querySelectorAll('.folder-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-folder') === folder;
+        btn.className = isActive
+          ? 'folder-btn px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-2 bg-slate-900 text-white shadow-sm'
+          : 'folder-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+      });
     };
 
     window.handleCustomToggle = (field) => {
@@ -1680,6 +1724,7 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
     };
 
     window.addEventListener('DOMContentLoaded', () => {
+      window.switchTopFolder('app');
       window.switchTab('predictor');
       updateAuthUI();
     });
