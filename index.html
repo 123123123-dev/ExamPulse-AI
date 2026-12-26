@@ -1376,12 +1376,12 @@ Return ONLY a valid JSON array (no markdown outside the JSON) with exactly ${que
             <span class="truncate font-semibold text-indigo-700 underline decoration-indigo-300">${s.title}</span>
           </a>`).join('');
       } else {
-        banner.className = 'rounded-2xl p-4 border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm flex items-start gap-3 animate-fade-in';
+        banner.className = 'rounded-2xl p-4 border border-sky-200 bg-sky-50 text-sky-900 text-xs sm:text-sm flex items-start gap-3 animate-fade-in';
         banner.innerHTML = `
-          <span class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">!</span>
+          <span class="w-6 h-6 rounded-full bg-sky-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">i</span>
           <div>
-            <p class="font-bold">Notice</p>
-            <p class="text-xs text-amber-800 mt-0.5 leading-relaxed">Because of limit axcrete so now this app will not show a live link and also the questions are taken by past papers but not sure that this will come only so please attempt these questions if you pass them so you can pass your paper but one thing that you have to read from your book.</p>
+            <p class="font-bold">Study Tip — Past-Paper Practice Mode</p>
+            <p class="text-xs text-sky-800 mt-0.5 leading-relaxed">These questions are modeled on recurring past-paper patterns for your syllabus. Live web links are unavailable in this mode, so always revise directly from your textbook alongside practicing these questions.</p>
           </div>`;
         details.classList.add('hidden');
       }
