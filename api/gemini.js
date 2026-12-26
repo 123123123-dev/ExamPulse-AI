@@ -35,7 +35,7 @@ export default async function handler(req, res) {
     };
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 25000);
+    const timeoutId = setTimeout(() => controller.abort(), 55000);
 
     let response;
     let data;
@@ -49,8 +49,8 @@ export default async function handler(req, res) {
       });
       data = await response.json();
 
-      // Automatic free-tier fallback: if Google Search grounding hits a 429 quota limit or 503 overload, retry without search
-      if ((response.status === 429 || response.status === 503) && useSearch) {
+      // Automatic fallback: if Google Search grounding fails (429 quota, 503 overload, 400/404 unsupported), retry without search
+      if (!response.ok && useSearch) {
         if (response.status === 503) {
           await new Promise((resolve) => setTimeout(resolve, 1200));
         }
