@@ -41,16 +41,11 @@ export default async function handler(req, res) {
     // Try models in order: with search first (if requested), then clean fallback without search
     const attempts = useSearch
       ? [
-          { model: 'gemini-2.5-flash', payload: searchPayload, timeoutMs: 22000 },
-          { model: 'gemini-2.0-flash', payload: searchPayload, timeoutMs: 18000 },
-          { model: 'gemini-2.5-flash', payload: basePayload, timeoutMs: 18000 },
-          { model: 'gemini-2.0-flash', payload: basePayload, timeoutMs: 15000 },
-          { model: 'gemini-1.5-flash', payload: basePayload, timeoutMs: 15000 }
+          { model: 'gemini-3.5-flash-lite', payload: searchPayload, timeoutMs: 25000 },
+          { model: 'gemini-3.5-flash-lite', payload: basePayload, timeoutMs: 20000 }
         ]
       : [
-          { model: 'gemini-2.5-flash', payload: basePayload, timeoutMs: 20000 },
-          { model: 'gemini-2.0-flash', payload: basePayload, timeoutMs: 15000 },
-          { model: 'gemini-1.5-flash', payload: basePayload, timeoutMs: 15000 }
+          { model: 'gemini-3.5-flash-lite', payload: basePayload, timeoutMs: 20000 }
         ];
 
     const errors = [];
